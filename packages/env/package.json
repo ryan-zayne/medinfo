@@ -7,7 +7,7 @@
 		"./frontend": "./src/frontend-env.ts"
 	},
 	"engines": {
-		"node": ">=24"
+		"node": "26.x.x"
 	},
 	"scripts": {
 		"build": "tsdown",

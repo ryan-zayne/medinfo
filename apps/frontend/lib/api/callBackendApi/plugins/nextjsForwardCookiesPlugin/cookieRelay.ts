@@ -1,30 +1,60 @@
+import { AUTH_COOKIE_NAMES } from "@medinfo/shared/constants";
+import { NextResponse, type NextRequest } from "next/server";
 import { callBackendApi } from "../../callBackendApi";
-import { sessionDedupeOptions } from "../utils/session";
 
-export const handleCookieRelay = async (nextjsRequest: Request, nextjsResponse: Response) => {
-	const cookieHeader = nextjsRequest.headers.get("cookie");
+const getCookieNameAndValue = (setCookie: string) => {
+	const [nameAndValue = ""] = setCookie.split(";", 1);
+	const separatorIndex = nameAndValue.indexOf("=");
 
-	if (!cookieHeader) return;
+	if (separatorIndex === -1) return;
 
-	const hasRefreshToken = cookieHeader.includes("zayneRefreshToken");
-	const hasAccessToken = cookieHeader.includes("zayneAccessToken");
+	return {
+		name: nameAndValue.slice(0, separatorIndex).trim(),
+		value: nameAndValue.slice(separatorIndex + 1).trim(),
+	};
+};
 
-	if (!hasRefreshToken || hasAccessToken) return;
+/**
+ * @description Refreshes an expired access token before the page renders.
+ * Server-side backend calls can't set cookies on the browser, so when only the refresh token is left,
+ * this asks the backend for a new access token, forwards its `Set-Cookie` to the browser,
+ * and also patches the current request so this render already sees the refreshed cookies.
+ */
+export const handleCookieRelay = async (nextjsRequest: NextRequest) => {
+	const hasRefreshToken = nextjsRequest.cookies.has(AUTH_COOKIE_NAMES.REFRESH_TOKEN);
+	const hasAccessToken = nextjsRequest.cookies.has(AUTH_COOKIE_NAMES.ACCESS_TOKEN);
+
+	if (!hasRefreshToken || hasAccessToken) {
+		return NextResponse.next();
+	}
 
 	const backendResponse = await callBackendApi("@get/auth/session", {
-		...sessionDedupeOptions,
-		headers: { Cookie: cookieHeader },
+		// == Per-user request: never share in-flight requests or cached responses across users
+		cache: "no-store",
+		dedupeStrategy: "none",
+		headers: { Cookie: nextjsRequest.headers.get("cookie") ?? "" },
 		plugins: [],
 		resultMode: "fetchApi",
 	});
 
-	// getSetCookie() returns each Set-Cookie header as a separate array entry
-	const responseCookies = backendResponse?.headers.getSetCookie();
+	const setCookies = backendResponse?.headers.getSetCookie() ?? [];
 
-	if (!responseCookies?.length) return;
+	if (setCookies.length === 0) {
+		return NextResponse.next();
+	}
 
-	for (const cookie of responseCookies) {
-		nextjsResponse.headers.append("set-cookie", cookie);
+	for (const setCookie of setCookies) {
+		const cookie = getCookieNameAndValue(setCookie);
+
+		cookie && nextjsRequest.cookies.set(cookie.name, cookie.value);
+	}
+
+	const nextjsResponse = NextResponse.next({
+		request: { headers: nextjsRequest.headers },
+	});
+
+	for (const setCookie of setCookies) {
+		nextjsResponse.headers.append("set-cookie", setCookie);
 	}
 
 	return nextjsResponse;

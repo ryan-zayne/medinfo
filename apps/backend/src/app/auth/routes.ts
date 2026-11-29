@@ -1,6 +1,6 @@
 import { db } from "@medinfo/db";
 import { emailVerificationCodes, passwordResetTokens, users } from "@medinfo/db/schema/auth";
-import { AUTH_ERRORS } from "@medinfo/shared/constants";
+import { AUTH_COOKIE_NAMES, AUTH_ERRORS } from "@medinfo/shared/constants";
 import { backendApiSchemaRoutes, SignUpSchema } from "@medinfo/shared/validation/backendApiSchema";
 import { pickKeys } from "@zayne-labs/toolkit-core";
 import { differenceInHours, isPast } from "date-fns";
@@ -220,7 +220,7 @@ const authRoutes = new Hono()
 
 			const updatedTokenArray = getUpdatedTokenResultArray({
 				currentUser,
-				zayneRefreshToken: getCookie(ctx, "zayneMedinfoRefreshToken"),
+				zayneRefreshToken: getCookie(ctx, AUTH_COOKIE_NAMES.REFRESH_TOKEN),
 			});
 
 			const [updatedUser] = await db
@@ -251,13 +251,13 @@ const authRoutes = new Hono()
 
 			setCookie(ctx, {
 				expires: newZayneAccessTokenResult.expiresAt,
-				name: "zayneMedinfoAccessToken",
+				name: AUTH_COOKIE_NAMES.ACCESS_TOKEN,
 				value: newZayneAccessTokenResult.token,
 			});
 
 			setCookie(ctx, {
 				expires: newZayneRefreshTokenResult.expiresAt,
-				name: "zayneMedinfoRefreshToken",
+				name: AUTH_COOKIE_NAMES.REFRESH_TOKEN,
 				value: newZayneRefreshTokenResult.token,
 			});
 
@@ -351,7 +351,7 @@ const authRoutes = new Hono()
 
 				const updatedTokenArray = getUpdatedTokenResultArray({
 					currentUser: user,
-					zayneRefreshToken: getCookie(ctx, "zayneMedinfoRefreshToken"),
+					zayneRefreshToken: getCookie(ctx, AUTH_COOKIE_NAMES.REFRESH_TOKEN),
 				});
 
 				const [updatedUser] = await tx
@@ -380,13 +380,13 @@ const authRoutes = new Hono()
 
 			setCookie(ctx, {
 				expires: newZayneAccessTokenResult.expiresAt,
-				name: "zayneMedinfoAccessToken",
+				name: AUTH_COOKIE_NAMES.ACCESS_TOKEN,
 				value: newZayneAccessTokenResult.token,
 			});
 
 			setCookie(ctx, {
 				expires: result.newZayneRefreshTokenResult.expiresAt,
-				name: "zayneMedinfoRefreshToken",
+				name: AUTH_COOKIE_NAMES.REFRESH_TOKEN,
 				value: result.newZayneRefreshTokenResult.token,
 			});
 
@@ -671,7 +671,7 @@ const authRoutes = new Hono()
 
 		const updatedTokenArray = getUpdatedTokenResultArray({
 			currentUser,
-			zayneRefreshToken: getCookie(ctx, "zayneMedinfoRefreshToken"),
+			zayneRefreshToken: getCookie(ctx, AUTH_COOKIE_NAMES.REFRESH_TOKEN),
 		});
 
 		await Promise.all([
@@ -682,9 +682,9 @@ const authRoutes = new Hono()
 			removeFromCache(`user:${currentUser.id}`),
 		]);
 
-		deleteCookie(ctx, "zayneMedinfoAccessToken");
+		deleteCookie(ctx, AUTH_COOKIE_NAMES.ACCESS_TOKEN);
 
-		deleteCookie(ctx, "zayneMedinfoRefreshToken");
+		deleteCookie(ctx, AUTH_COOKIE_NAMES.REFRESH_TOKEN);
 
 		emitAppEvent(
 			"auth.userSignedOut",
@@ -706,8 +706,8 @@ const authRoutes = new Hono()
 			removeFromCache(`user:${currentUser.id}`),
 		]);
 
-		deleteCookie(ctx, "zayneMedinfoAccessToken");
-		deleteCookie(ctx, "zayneMedinfoRefreshToken");
+		deleteCookie(ctx, AUTH_COOKIE_NAMES.ACCESS_TOKEN);
+		deleteCookie(ctx, AUTH_COOKIE_NAMES.REFRESH_TOKEN);
 
 		emitAppEvent(
 			"auth.userSignedOut",
@@ -762,7 +762,7 @@ const authRoutes = new Hono()
 			const updatedTokenArray = getUpdatedTokenResultArray({
 				currentUser,
 				variant: "keep-current",
-				zayneRefreshToken: getCookie(ctx, "zayneMedinfoRefreshToken"),
+				zayneRefreshToken: getCookie(ctx, AUTH_COOKIE_NAMES.REFRESH_TOKEN),
 			});
 
 			const [updatedUser] = await db

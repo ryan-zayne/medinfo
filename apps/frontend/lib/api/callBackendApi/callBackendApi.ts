@@ -5,6 +5,7 @@ import { backendApiSchema } from "./apiSchema";
 import { BASE_API_URL } from "./constants";
 import {
 	authErrorRedirectPlugin,
+	nextjsForwardCookiesPlugin,
 	toastPlugin,
 	type AuthErrorRedirectPluginMeta,
 	type NextjsForwardCookiesMeta,
@@ -25,7 +26,8 @@ export const sharedBaseConfig = defineBaseConfig({
 	},
 
 	plugins: [
-		// nextjsForwardCookiesPlugin({ enabled: true }),
+		// == Opt-in per call (meta.nextjsForwardCookies.enabled) from Server Components and Server Actions
+		nextjsForwardCookiesPlugin(),
 		authErrorRedirectPlugin({
 			redirectDelay: 1500,
 			redirectRoute: "/auth/signin",

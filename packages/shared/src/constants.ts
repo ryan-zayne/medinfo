@@ -47,3 +47,10 @@ export type AuthErrorAppCodeType = (typeof AUTH_ERRORS.$inferUnion)["appCode"];
 export const AUTH_ERROR_APP_CODES = Object.values(AUTH_ERRORS).map(
 	(error) => error.appCode
 ) as NonEmptyArray<AuthErrorAppCodeType>;
+
+export const AUTH_COOKIE_NAMES = defineEnum({
+	ACCESS_TOKEN: "zayneMedinfoAccessToken",
+	REFRESH_TOKEN: "zayneMedinfoRefreshToken",
+});
+
+export type AuthCookieNameType = (typeof AUTH_COOKIE_NAMES)[keyof typeof AUTH_COOKIE_NAMES];

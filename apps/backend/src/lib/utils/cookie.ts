@@ -1,13 +1,12 @@
+import type { AuthCookieNameType } from "@medinfo/shared/constants";
 import type { Context } from "hono";
 import * as cookieHelpers from "hono/cookie";
 import type { CookieOptions } from "hono/utils/cookie";
 import { ENVIRONMENT } from "@/config/env";
 
-type ZayneCookieNames = "zayneMedinfoAccessToken" | "zayneMedinfoRefreshToken";
-
 type GoogleCookieNames = "google_code_verifier" | "google_oauth_state";
 
-type PossibleCookieNames = GoogleCookieNames | ZayneCookieNames;
+type PossibleCookieNames = AuthCookieNameType | GoogleCookieNames;
 
 export const getCookie = (ctx: Context, name: PossibleCookieNames) => cookieHelpers.getCookie(ctx, name);
 

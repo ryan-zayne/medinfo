@@ -30,7 +30,6 @@ export default zayne({
 					"components/common/NavLink.tsx": ["exports"],
 					"components/ui/**": ["exports", "types"],
 					"lib/api/callBackendApi/apiSchema.ts": ["exports"],
-					"lib/api/callBackendApi/plugins/nextjsForwardCookiesPlugin/**": ["exports", "files"],
 					"lib/api/callBackendApi/plugins/utils/session.ts": ["exports"],
 					"lib/react-query/queryOptions.ts": ["types"],
 				},
