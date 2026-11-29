@@ -4,7 +4,7 @@ import {
 	type FeatureExtractionPipeline,
 	type ProgressCallback,
 } from "@huggingface/transformers";
-import { consola } from "consola";
+import { appLogger } from "@/lib/logger";
 
 export const createFeatureExtractionPipeline = () => {
 	const task = "feature-extraction";
@@ -14,7 +14,7 @@ export const createFeatureExtractionPipeline = () => {
 
 	const getInstance = (progress_callback?: ProgressCallback) => {
 		if (instance === null) {
-			consola.info(`[HuggingFace] Initializing pipeline...`);
+			appLogger.pretty.info(`[HuggingFace] Initializing pipeline...`);
 
 			env.allowLocalModels = false;
 
@@ -24,7 +24,7 @@ export const createFeatureExtractionPipeline = () => {
 			}).catch((error) => {
 				const errorObject = new Error("[HuggingFace] Pipeline creation failed", { cause: error });
 
-				consola.error(errorObject);
+				appLogger.pretty.error(errorObject);
 				throw errorObject;
 			});
 		}

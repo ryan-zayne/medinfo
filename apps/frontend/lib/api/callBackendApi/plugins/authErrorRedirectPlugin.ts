@@ -1,16 +1,16 @@
-import type { RequestContext, ResponseErrorContext } from "@zayne-labs/callapi";
-import { definePlugin } from "@zayne-labs/callapi/utils";
-import { isBrowser } from "@zayne-labs/toolkit-core";
-import type { Awaitable, CallbackFn } from "@zayne-labs/toolkit-type-helpers";
+import type { GetCallApiContext, RequestContext } from "@zayne-labs/callapi";
+import { definePluginWithContext } from "@zayne-labs/callapi/utils";
+import { isBrowser, waitFor } from "@zayne-labs/toolkit-core";
+import type { Awaitable } from "@zayne-labs/toolkit-type-helpers";
 import type { MainAppRoutes } from "@/components/common/NavLink";
 import type { BaseApiErrorResponse } from "../apiSchema";
-import type { ToastPluginMeta } from "./toastPlugin";
 import { isAuthErrorThatNeedsRedirect, isPathnameMatchingRoute, redirectTo } from "./utils/common";
 
 export type AuthErrorRedirectPluginMeta = {
 	auth?: {
+		redirectDelay?: number;
 		redirectErrorMessage?: string;
-		redirectFn?: CallbackFn<MainAppRoutes, Awaitable<void>>;
+		redirectFn?: (route: MainAppRoutes) => Awaitable<void>;
 		redirectRoute?: MainAppRoutes;
 		routesToExemptFromErrorRedirect?: Array<`${MainAppRoutes}/**` | `${string}/**` | MainAppRoutes>;
 		skipErrorRedirect?: boolean;
@@ -22,19 +22,26 @@ const defaultRedirectRoute =
 
 const defaultRedirectErrorMessage = "Session is invalid or expired! Redirecting to login...";
 
+const defaultRedirectDelay = 1500;
+
 export const authErrorRedirectPlugin = (authOptions?: AuthErrorRedirectPluginMeta["auth"]) => {
-	const getAuthMetaAndDerivatives = (
-		ctx: RequestContext<{ Meta: AuthErrorRedirectPluginMeta & ToastPluginMeta }>
-	) => {
+	type AuthErrorRedirectContext = GetCallApiContext<{
+		ErrorData: BaseApiErrorResponse;
+		Meta: AuthErrorRedirectPluginMeta;
+	}>;
+	const getAuthMetaAndDerivatives = (ctx: RequestContext<AuthErrorRedirectContext>) => {
 		const authMeta =
 			authOptions ? { ...authOptions, ...ctx.options.meta?.auth } : ctx.options.meta?.auth;
 
-		const redirectFn = authMeta?.redirectFn ?? redirectTo;
+		const redirectFn: Required<AuthErrorRedirectPluginMeta>["auth"]["redirectFn"] = async (
+			...params
+		) => {
+			const selectedRedirectFn = authMeta?.redirectFn ?? redirectTo;
+			const redirectDelay = authMeta?.redirectDelay ?? defaultRedirectDelay;
 
-		const turnOffErrorToast = () => {
-			ctx.options.meta ??= {};
-			ctx.options.meta.toast ??= {};
-			ctx.options.meta.toast.error = false;
+			await waitFor(redirectDelay);
+
+			await selectedRedirectFn(...params);
 		};
 
 		const signInRoute = authMeta?.redirectRoute ?? defaultRedirectRoute;
@@ -53,38 +60,24 @@ export const authErrorRedirectPlugin = (authOptions?: AuthErrorRedirectPluginMet
 			redirectFn,
 			shouldSkipRouteFromRedirect,
 			signInRoute,
-			turnOffErrorToast,
 		};
 	};
 
-	return definePlugin({
+	return definePluginWithContext<AuthErrorRedirectContext>()({
 		id: "auth-error-redirect-plugin",
 		name: "authErrorRedirectPlugin",
 
 		// eslint-disable-next-line perfectionist/sort-objects
 		hooks: {
-			onResponseError: (
-				ctx: ResponseErrorContext<{
-					ErrorData: BaseApiErrorResponse;
-					Meta: AuthErrorRedirectPluginMeta & ToastPluginMeta;
-				}>
-			) => {
-				const {
-					redirectErrorMessage,
-					redirectFn,
-					shouldSkipRouteFromRedirect,
-					signInRoute,
-					turnOffErrorToast,
-				} = getAuthMetaAndDerivatives(ctx);
-
-				// == Turn off error toast in the case where redirect is skipped and auth error needs redirect
-				if (shouldSkipRouteFromRedirect && isAuthErrorThatNeedsRedirect(ctx.error)) {
-					turnOffErrorToast();
-				}
+			onResponseError: async (ctx) => {
+				const { redirectErrorMessage, redirectFn, shouldSkipRouteFromRedirect, signInRoute } =
+					getAuthMetaAndDerivatives(ctx);
 
 				if (shouldSkipRouteFromRedirect || !isAuthErrorThatNeedsRedirect(ctx.error)) return;
 
-				isBrowser() && void redirectFn(signInRoute);
+				if (isBrowser()) {
+					await redirectFn(signInRoute);
+				}
 
 				throw new Error(redirectErrorMessage);
 			},

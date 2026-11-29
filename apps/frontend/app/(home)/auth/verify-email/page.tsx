@@ -23,7 +23,6 @@ function VerifyEmailPage(props: PageProps<"/auth/verify-email">) {
 	const { searchParams: searchParamsPromise } = props;
 
 	const searchParams = use(searchParamsPromise);
-	const router = useRouter();
 
 	const email = (searchParams.email ?? "") as string;
 	const code = (searchParams.code ?? "") as string;
@@ -37,6 +36,8 @@ function VerifyEmailPage(props: PageProps<"/auth/verify-email">) {
 	});
 
 	const { control } = form;
+
+	const router = useRouter();
 
 	const onSubmit = form.handleSubmit(async (data) => {
 		await callBackendApiForQuery("@post/auth/verify-email", {

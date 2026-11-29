@@ -3,7 +3,11 @@
 	"type": "module",
 	"private": true,
 	"exports": {
+		"./validation/backendApiSchema": "./src/validation/backendApiSchema/index.ts",
 		"./*": "./src/*.ts"
+	},
+	"engines": {
+		"node": ">=24"
 	},
 	"scripts": {
 		"build": "tsdown",
@@ -14,14 +18,14 @@
 	"dependencies": {
 		"@medinfo/db": "workspace:*",
 		"@medinfo/env": "workspace:*",
-		"@zayne-labs/callapi": "1.13.0",
-		"consola": "3.4.2",
-		"zod": "4.4.0"
+		"@zayne-labs/callapi": "1.16.5",
+		"@zayne-labs/toolkit-type-helpers": "0.13.4",
+		"zod": "4.6.7"
 	},
 	"devDependencies": {
 		"@total-typescript/ts-reset": "0.6.1",
-		"@zayne-labs/tsconfig": "^0.13.13",
-		"tsdown": "0.22.0",
+		"@zayne-labs/tsconfig": "^0.15.0",
+		"tsdown": "0.23.7",
 		"typescript": "6.0.3"
 	}
 }

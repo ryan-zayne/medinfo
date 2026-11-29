@@ -55,22 +55,24 @@ function ForgotPasswordPage() {
 								border-medinfo-primary-main p-3 md:p-6"
 						>
 							<Form.Watch
+								control={control}
+								name="resetMode"
 								render={(resetMode) => (
-									<Form.InputLeftItem
+									<Form.InputGroupAddon
 										className={cnJoin(
 											"size-9 rounded-full md:size-11",
 											resetMode === "email" ? "bg-medinfo-primary-subtle" : "bg-medinfo-light-4"
 										)}
 									>
 										<IconBox icon="mynaui:envelope" className="size-4.5 md:size-6" />
-									</Form.InputLeftItem>
+									</Form.InputGroupAddon>
 								)}
 							/>
 
 							<Form.Input value="email" type="radio" className="absolute inset-0 appearance-none" />
 
 							<div className="max-w-[185px]">
-								<Form.Description
+								<Form.Description<"h3">
 									as="h3"
 									className="text-[18px] font-medium text-medinfo-primary-darker"
 								>
@@ -83,13 +85,15 @@ function ForgotPasswordPage() {
 							</div>
 
 							<Form.Watch
+								control={control}
+								name="resetMode"
 								render={(resetMode) =>
 									resetMode === "email" && (
-										<Form.InputRightItem
+										<Form.InputGroupAddon
 											className="ml-auto size-6 rounded-full bg-medinfo-primary-main"
 										>
 											<IconBox icon="mdi:check-bold" className="size-3 text-white" />
-										</Form.InputRightItem>
+										</Form.InputGroupAddon>
 									)
 								}
 							/>
@@ -100,22 +104,24 @@ function ForgotPasswordPage() {
 								border-medinfo-primary-main p-3 md:p-6"
 						>
 							<Form.Watch
+								control={control}
+								name="resetMode"
 								render={(resetMode) => (
-									<Form.InputLeftItem
+									<Form.InputGroupAddon
 										className={cnJoin(
 											"size-9 rounded-full md:size-11",
 											resetMode === "sms" ? "bg-medinfo-primary-subtle" : "bg-medinfo-light-4"
 										)}
 									>
 										<IconBox icon="bi:telephone" className="size-4.5" />
-									</Form.InputLeftItem>
+									</Form.InputGroupAddon>
 								)}
 							/>
 
 							<Form.Input value="sms" type="radio" className="absolute inset-0 appearance-none" />
 
 							<div className="max-w-[185px]">
-								<Form.Description
+								<Form.Description<"h3">
 									as="h3"
 									className="text-[18px] font-medium text-medinfo-primary-darker"
 								>
@@ -128,13 +134,15 @@ function ForgotPasswordPage() {
 							</div>
 
 							<Form.Watch
+								control={control}
+								name="resetMode"
 								render={(resetMode) =>
 									resetMode === "sms" && (
-										<Form.InputRightItem
+										<Form.InputGroupAddon
 											className="ml-auto size-6 rounded-full bg-medinfo-primary-main"
 										>
 											<IconBox icon="mdi:check-bold" className="size-3 text-white" />
-										</Form.InputRightItem>
+										</Form.InputGroupAddon>
 									)
 								}
 							/>
@@ -156,9 +164,9 @@ function ForgotPasswordPage() {
 											className="h-12 gap-4 rounded-[8px] border-[1.4px]
 												border-medinfo-primary-main px-4 py-3 md:h-[64px] md:py-5"
 										>
-											<Form.InputLeftItem className="size-5 md:size-6">
+											<Form.InputGroupAddon className="size-5 md:size-6">
 												<IconBox icon="mynaui:envelope" className="size-full" />
-											</Form.InputLeftItem>
+											</Form.InputGroupAddon>
 
 											<Form.Input
 												type="email"

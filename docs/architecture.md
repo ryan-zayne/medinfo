@@ -244,10 +244,10 @@ medinfo/
 
 For complete setup instructions, see:
 
-- [Docker Development Setup](./docker-development.md)
-- [Environment Variables Guide](./environment-variables.md)
-- [External Services Setup](./external-services.md)
-- [Troubleshooting Guide](./troubleshooting.md)
+- [Docker Development Setup](docker-development.md)
+- [Environment Variables Guide](environment-variables.md)
+- [External Services Setup](external-services.md)
+- [Troubleshooting Guide](troubleshooting.md)
 
 ### Quick Architecture Summary
 

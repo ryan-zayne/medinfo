@@ -2,13 +2,14 @@
 "use client";
 
 import { createCustomContext, useControllableState } from "@zayne-labs/toolkit-react";
+import type { DiscriminatedRenderProps } from "@zayne-labs/toolkit-react/utils";
 import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useMemo } from "react";
 
 type DialogContextType = {
 	isOpen: boolean;
-	setIsOpen: DialogProps["onOpenChange"];
+	setIsOpen: NonNullable<DialogProps["onOpenChange"]>;
 };
 
 const [DialogContextProvider, useDialogContext] = createCustomContext<DialogContextType>({
@@ -21,8 +22,7 @@ type DialogProps = React.ComponentProps<typeof DialogPrimitive.Root>;
 
 function DialogRoot(props: DialogProps) {
 	const {
-		defaultOpen: defaultOpenProp,
-		// eslint-disable-next-line ts-eslint/unbound-method
+		defaultOpen: defaultOpenProp = false,
 		onOpenChange: onOpenChangeProp,
 		open: openProp,
 		...restOfProps
@@ -46,6 +46,18 @@ function DialogRoot(props: DialogProps) {
 			/>
 		</DialogContextProvider>
 	);
+}
+
+type RenderFn = (props: DialogContextType) => React.ReactNode;
+
+function DialogContext(props: DiscriminatedRenderProps<RenderFn>) {
+	const { children, render } = props;
+
+	const dialogCtx = useDialogContext();
+
+	const selectedRenderFn = typeof children === "function" ? children : render;
+
+	return selectedRenderFn(dialogCtx);
 }
 
 type DialogTriggerProps = React.ComponentProps<typeof DialogPrimitive.Trigger>;
@@ -130,7 +142,7 @@ function DialogContent(props: DialogContentProps) {
 				animate={{
 					filter: "blur(0px)",
 					opacity: 1,
-					transform: `perspective(500px) ${rotateAxis}(0deg) scale(1)`,
+					transform: `perspective(500px) scale(1)`,
 				}}
 				exit={{
 					filter: "blur(4px)",
@@ -179,12 +191,12 @@ export {
 	DialogPortal as Portal,
 	DialogOverlay as Overlay,
 	DialogClose as Close,
+	DialogContext as Context,
 	DialogTrigger as Trigger,
 	DialogContent as Content,
 	DialogHeader as Header,
 	DialogFooter as Footer,
 	DialogTitle as Title,
 	DialogDescription as Description,
-	// eslint-disable-next-line react-refresh/only-export-components
 	useDialogContext,
 };

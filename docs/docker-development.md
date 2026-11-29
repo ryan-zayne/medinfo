@@ -72,7 +72,7 @@ Configure these services in `apps/backend/.env`:
 3. **Zoom API** - Video meeting creation
 4. **Email Service** - Appointment reminders (optional)
 
-See [external-services.md](./external-services.md) for details.
+See [external-services.md](external-services.md) for details.
 
 ### Example Configuration
 
@@ -229,7 +229,7 @@ docker compose exec backend env | grep -E "(GOOGLE_|CLOUDINARY_|ZOOM_)"
 docker compose logs backend | grep "Missing required environment variable"
 ```
 
-For more details, refer to [troubleshooting.md](./troubleshooting.md).
+For more details, refer to [troubleshooting.md](troubleshooting.md).
 
 ## Setup Checklist
 
@@ -249,4 +249,4 @@ For more details, refer to [troubleshooting.md](./troubleshooting.md).
 - **API Documentation**: Bruno Collection at `apps/backend/(bruno)-(medinfo)`
 - **Database Studio**: `pnpm db:studio`
 
-For complete troubleshooting, see [troubleshooting.md](./troubleshooting.md).
+For complete troubleshooting, see [troubleshooting.md](troubleshooting.md).

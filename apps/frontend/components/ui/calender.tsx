@@ -222,7 +222,6 @@ export function Calendar(
 }
 
 export function CalendarDayButton(props: React.ComponentProps<typeof DayButton> & ShadcnButtonProps) {
-	// eslint-disable-next-line react-you-might-not-need-an-effect/no-event-handler
 	const { className, day, modifiers, size = "icon", variant = "ghost", ...restOfProps } = props;
 
 	const defaultClassNames = getDefaultClassNames();
@@ -230,6 +229,7 @@ export function CalendarDayButton(props: React.ComponentProps<typeof DayButton> 
 	const buttonRef = useRef<HTMLButtonElement>(null);
 
 	useEffect(() => {
+		// eslint-disable-next-line react-you-might-not-need-an-effect/no-event-handler
 		if (!modifiers.focused) return;
 
 		buttonRef.current?.focus();
@@ -257,8 +257,8 @@ export function CalendarDayButton(props: React.ComponentProps<typeof DayButton> 
 				data-[range-start=true]:rounded-l-md data-[range-start=true]:bg-shadcn-primary
 				data-[range-start=true]:text-shadcn-primary-foreground
 				data-[selected-single=true]:bg-shadcn-primary
-				data-[selected-single=true]:text-shadcn-primary-foreground
-				dark:hover:text-shadcn-primary-foreground [&>span]:text-xs [&>span]:opacity-70`,
+				data-[selected-single=true]:text-shadcn-primary-foreground [&>span]:text-xs
+				[&>span]:opacity-70`,
 				defaultClassNames.day,
 				shadcnButtonVariants({ size, variant }),
 				className

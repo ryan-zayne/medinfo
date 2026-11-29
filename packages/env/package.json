@@ -6,6 +6,9 @@
 		"./backend": "./src/backend-env.ts",
 		"./frontend": "./src/frontend-env.ts"
 	},
+	"engines": {
+		"node": ">=24"
+	},
 	"scripts": {
 		"build": "tsdown",
 		"lint:eslint": "eslint . --max-warnings 0",
@@ -15,12 +18,12 @@
 	"dependencies": {
 		"consola": "3.4.2",
 		"find-up-simple": "^1.0.1",
-		"zod": "4.4.0"
+		"zod": "4.6.7"
 	},
 	"devDependencies": {
 		"@total-typescript/ts-reset": "0.6.1",
-		"@zayne-labs/tsconfig": "^0.13.13",
-		"tsdown": "0.22.0",
+		"@zayne-labs/tsconfig": "^0.15.0",
+		"tsdown": "0.23.7",
 		"typescript": "6.0.3"
 	}
 }

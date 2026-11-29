@@ -5,24 +5,23 @@ import { isString } from "@zayne-labs/toolkit-type-helpers";
 import type { Route } from "next";
 import Link, { type LinkProps } from "next/link";
 import { usePathname } from "next/navigation";
-import type { AppRoutes } from "@/.next/dev/types/routes";
+import type { AppRoutes } from "@/.next/types/routes";
 import { cnMerge } from "@/lib/utils/cn";
 
 export type MainAppRoutes<TRouteType extends string = AppRoutes> = Route<TRouteType>;
 
-function NavLink<TRouteType extends string = AppRoutes>(
-	props: Omit<LinkProps<TRouteType>, "href"> & {
-		href:
-			| (Omit<UrlObject, "pathname"> & { pathname: MainAppRoutes<TRouteType> })
-			| MainAppRoutes<TRouteType>;
-		transitionType?: "navbar" | "no-transition" | "regular";
-	}
-) {
+type NavLinkProps<TRouteType extends string = AppRoutes> = Omit<LinkProps<TRouteType>, "href"> & {
+	href:
+		(Omit<UrlObject, "pathname"> & { pathname: MainAppRoutes<TRouteType> }) | MainAppRoutes<TRouteType>;
+	transitionType?: "navbar" | "no-transition" | "regular";
+};
+
+export function NavLink<TRouteType extends string = AppRoutes>(props: NavLinkProps<TRouteType>) {
 	const { children, className, href, transitionType = "no-transition", ...restOfProps } = props;
 
 	const pathname = usePathname();
 
-	const isActive = isString(href) ? pathname === href : pathname === href.pathname;
+	const isActive = pathname === (isString(href) ? href : href.pathname);
 
 	return (
 		<Link
@@ -41,4 +40,8 @@ function NavLink<TRouteType extends string = AppRoutes>(
 	);
 }
 
-export { NavLink };
+export function NavLinkEphemeral<TRouteType extends string = AppRoutes>(props: NavLinkProps<TRouteType>) {
+	const { className, ...restOfProps } = props;
+
+	return <NavLink className={cnMerge("contents", className)} {...restOfProps} />;
+}

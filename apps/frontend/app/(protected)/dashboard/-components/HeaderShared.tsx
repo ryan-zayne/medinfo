@@ -17,7 +17,7 @@ import { Form } from "@/components/ui/form";
 import { redirectTo } from "@/lib/api/callBackendApi/plugins/utils/common";
 import { signoutMutation } from "@/lib/react-query/mutationOptions";
 import type { SessionQueryResultType } from "@/lib/react-query/queryOptions";
-import { capitalize } from "@/lib/utils";
+import { capitalize, getNameInitials } from "@/lib/utils";
 import { cnMerge } from "@/lib/utils/cn";
 
 export type MenuItem = UnionDiscriminator<
@@ -92,9 +92,9 @@ function DesktopHeader(props: DesktopHeaderProps) {
 				className="h-full w-[400px] rounded-[8px] border border-medinfo-primary-main px-6 py-2
 					text-medinfo-body-color"
 			>
-				<Form.InputLeftItem>
+				<Form.InputGroupAddon>
 					<SearchIcon variant="green" />
-				</Form.InputLeftItem>
+				</Form.InputGroupAddon>
 
 				<Form.InputPrimitive placeholder="search" />
 			</Form.InputGroup>
@@ -105,8 +105,8 @@ function DesktopHeader(props: DesktopHeaderProps) {
 					<Avatar.Root className="size-14 rounded-full border border-medinfo-light-2">
 						<Avatar.Image asChild={true}>
 							<Image
-								src={sessionQueryData?.data.user.avatar as string}
-								alt={sessionQueryData?.data.user.fullName as string}
+								src={sessionQueryData?.user.avatar as string}
+								alt={sessionQueryData?.user.fullName as string}
 								width={56}
 								height={56}
 								className="size-full rounded-full object-cover"
@@ -117,16 +117,15 @@ function DesktopHeader(props: DesktopHeaderProps) {
 							className="bg-medinfo-secondary-main text-[18px] font-bold
 								text-medinfo-primary-darker"
 						>
-							{sessionQueryData?.data.user.firstName[0]}
-							{sessionQueryData?.data.user.lastName[0]}
+							{getNameInitials(sessionQueryData?.user.fullName)}
 						</Avatar.Fallback>
 					</Avatar.Root>
 
-					{sessionQueryData?.data.user.fullName && (
+					{sessionQueryData?.user.fullName && (
 						<AvatarGroupAnimated.Tooltip
 							classNames={{ base: "bg-medinfo-primary-darker text-white" }}
 						>
-							{sessionQueryData.data.user.fullName}
+							{sessionQueryData.user.fullName}
 						</AvatarGroupAnimated.Tooltip>
 					)}
 				</AvatarGroupAnimated.Root>

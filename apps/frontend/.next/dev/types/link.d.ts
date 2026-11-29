@@ -32,37 +32,38 @@ declare namespace __next_route_internal_types__ {
     S extends `${string}${SearchOrHash}` ? never : S
 
   type StaticRoutes = 
-    | `/`
-    | `/auth/forgot-password`
-    | `/auth/reset-password`
-    | `/auth/signin`
-    | `/auth/signup`
-    | `/auth/verify-email`
-    | `/dashboard/doctor`
-    | `/dashboard/doctor/appointments/history`
-    | `/dashboard/doctor/appointments/pending`
-    | `/dashboard/doctor/appointments/upcoming`
-    | `/dashboard/doctor/community`
-    | `/dashboard/doctor/messages`
-    | `/dashboard/doctor/profile`
-    | `/dashboard/doctor/settings`
-    | `/dashboard/patient`
-    | `/dashboard/patient/appointments/book`
-    | `/dashboard/patient/appointments/history`
-    | `/dashboard/patient/appointments/pending`
-    | `/dashboard/patient/appointments/upcoming`
-    | `/dashboard/patient/community`
-    | `/dashboard/patient/community/topic`
-    | `/dashboard/patient/messages`
-    | `/dashboard/patient/pricing`
-    | `/dashboard/patient/profile`
-    | `/dashboard/patient/settings`
-    | `/library`
+    | `/` // ../../../app/(home)/page.tsx
+    | `/auth/forgot-password` // ../../../app/(home)/auth/forgot-password/page.tsx
+    | `/auth/reset-password` // ../../../app/(home)/auth/reset-password/page.tsx
+    | `/auth/signin` // ../../../app/(home)/auth/signin/page.tsx
+    | `/auth/signup` // ../../../app/(home)/auth/signup/page.tsx
+    | `/auth/verify-email` // ../../../app/(home)/auth/verify-email/page.tsx
+    | `/dashboard/doctor` // ../../../app/(protected)/dashboard/(role)/doctor/page.tsx
+    | `/dashboard/doctor/appointments/history` // ../../../app/(protected)/dashboard/(role)/doctor/appointments/history/page.tsx
+    | `/dashboard/doctor/appointments/pending` // ../../../app/(protected)/dashboard/(role)/doctor/appointments/pending/page.tsx
+    | `/dashboard/doctor/appointments/upcoming` // ../../../app/(protected)/dashboard/(role)/doctor/appointments/upcoming/page.tsx
+    | `/dashboard/doctor/community` // ../../../app/(protected)/dashboard/(role)/doctor/community/page.tsx
+    | `/dashboard/doctor/messages` // ../../../app/(protected)/dashboard/(role)/doctor/messages/page.tsx
+    | `/dashboard/doctor/profile` // ../../../app/(protected)/dashboard/(role)/doctor/profile/page.tsx
+    | `/dashboard/doctor/settings` // ../../../app/(protected)/dashboard/(role)/doctor/settings/page.tsx
+    | `/dashboard/patient` // ../../../app/(protected)/dashboard/(role)/patient/page.tsx
+    | `/dashboard/patient/appointments/book` // ../../../app/(protected)/dashboard/(role)/patient/appointments/book/page.tsx
+    | `/dashboard/patient/appointments/history` // ../../../app/(protected)/dashboard/(role)/patient/appointments/history/page.tsx
+    | `/dashboard/patient/appointments/pending` // ../../../app/(protected)/dashboard/(role)/patient/appointments/pending/page.tsx
+    | `/dashboard/patient/appointments/upcoming` // ../../../app/(protected)/dashboard/(role)/patient/appointments/upcoming/page.tsx
+    | `/dashboard/patient/community` // ../../../app/(protected)/dashboard/(role)/patient/community/page.tsx
+    | `/dashboard/patient/community/topic` // ../../../app/(protected)/dashboard/(role)/patient/community/topic/page.tsx
+    | `/dashboard/patient/messages` // ../../../app/(protected)/dashboard/(role)/patient/messages/page.tsx
+    | `/dashboard/patient/pricing` // ../../../app/(protected)/dashboard/(role)/patient/pricing/page.tsx
+    | `/dashboard/patient/profile` // ../../../app/(protected)/dashboard/(role)/patient/profile/page.tsx
+    | `/dashboard/patient/settings` // ../../../app/(protected)/dashboard/(role)/patient/settings/page.tsx
+    | `/library` // ../../../app/(home)/library/page.tsx
+    | `/robots.txt` // ../../../app/robots.ts
   type DynamicRoutes<T extends string = string> = 
-    | `/daily-tips/${SafeSlug<T>}`
-    | `/dashboard/doctor/community/${SafeSlug<T>}`
-    | `/dashboard/patient/community/${SafeSlug<T>}`
-    | `/library/disease/${SafeSlug<T>}`
+    | `/daily-tips/${SafeSlug<T>}` // ../../../app/(home)/daily-tips/[id]/page.tsx
+    | `/dashboard/doctor/community/${SafeSlug<T>}` // ../../../app/(protected)/dashboard/(role)/doctor/community/[slug]/page.tsx
+    | `/dashboard/patient/community/${SafeSlug<T>}` // ../../../app/(protected)/dashboard/(role)/patient/community/[slug]/page.tsx
+    | `/library/disease/${SafeSlug<T>}` // ../../../app/(home)/library/disease/[name]/page.tsx
 
   type RouteImpl<T> = 
     | StaticRoutes
@@ -143,7 +144,8 @@ declare module 'next/navigation' {
    * [Server Actions](https://nextjs.org/docs/app/building-your-application/data-fetching/server-actions-and-mutations).
    *
    * - In a Server Component, this will insert a meta tag to redirect the user to the target page.
-   * - In a Route Handler or Server Action, it will serve a 307/303 to the caller.
+   * - In a Route Handler, it will serve a 307 to the caller.
+   * - In a Server Action, it will perform a client-side navigation when JavaScript is available or serve a 303 for a progressive enhancement form submission.
    * - In a Server Action, type defaults to 'push' and 'replace' elsewhere.
    *
    * Read more: [Next.js Docs: redirect](https://nextjs.org/docs/app/api-reference/functions/redirect)
@@ -161,7 +163,8 @@ declare module 'next/navigation' {
    * [Server Actions](https://nextjs.org/docs/app/building-your-application/data-fetching/server-actions-and-mutations).
    *
    * - In a Server Component, this will insert a meta tag to redirect the user to the target page.
-   * - In a Route Handler or Server Action, it will serve a 308/303 to the caller.
+   * - In a Route Handler, it will serve a 308 to the caller.
+   * - In a Server Action, it will perform a client-side navigation when JavaScript is available or serve a 303 for a progressive enhancement form submission.
    *
    * Read more: [Next.js Docs: redirect](https://nextjs.org/docs/app/api-reference/functions/redirect)
    */

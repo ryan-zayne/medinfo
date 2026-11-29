@@ -16,7 +16,8 @@ import { DropZoneInput } from "@/components/common";
 import { IconBox } from "@/components/common/IconBox";
 import { NavLink } from "@/components/common/NavLink";
 import { Show } from "@/components/common/show";
-import { Button, DateTimePicker, Select } from "@/components/ui";
+import { Button, Select } from "@/components/ui";
+import { DateTimePicker } from "@/components/ui/datetime-picker";
 import { DropZone } from "@/components/ui/drop-zone";
 import { Form } from "@/components/ui/form";
 import { callBackendApiForQuery } from "@/lib/api/callBackendApi";
@@ -101,9 +102,9 @@ function SignUpPage(props: PageProps<"/auth/signup">) {
 									className="h-12 gap-4 rounded-[8px] border-[1.4px] border-medinfo-primary-main
 										px-4 py-3 md:h-[64px] md:py-5"
 								>
-									<Form.InputLeftItem className="size-5 md:size-6">
+									<Form.InputGroupAddon className="size-5 md:size-6">
 										<IconBox icon="majesticons:user-line" className="size-full" />
-									</Form.InputLeftItem>
+									</Form.InputGroupAddon>
 
 									<Form.Input
 										type="text"
@@ -126,9 +127,9 @@ function SignUpPage(props: PageProps<"/auth/signup">) {
 									className="h-12 gap-4 rounded-[8px] border-[1.4px] border-medinfo-primary-main
 										px-4 py-3 md:h-[64px] md:py-5"
 								>
-									<Form.InputLeftItem className="size-5 md:size-6">
+									<Form.InputGroupAddon className="size-5 md:size-6">
 										<IconBox icon="majesticons:user-line" className="size-full" />
-									</Form.InputLeftItem>
+									</Form.InputGroupAddon>
 
 									<Form.Input
 										type="text"
@@ -147,9 +148,9 @@ function SignUpPage(props: PageProps<"/auth/signup">) {
 									className="h-12 gap-4 rounded-[8px] border-[1.4px] border-medinfo-primary-main
 										px-4 py-3 md:h-[64px] md:py-5"
 								>
-									<Form.InputLeftItem className="size-5 md:size-6">
+									<Form.InputGroupAddon className="size-5 md:size-6">
 										<IconBox icon="mynaui:envelope" className="size-full" />
-									</Form.InputLeftItem>
+									</Form.InputGroupAddon>
 
 									<Form.Input
 										type="email"
@@ -420,9 +421,9 @@ function SignUpPage(props: PageProps<"/auth/signup">) {
 									className="h-12 gap-4 rounded-[8px] border-[1.4px] border-medinfo-primary-main
 										px-4 py-3 md:h-[64px] md:py-5"
 								>
-									<Form.InputLeftItem className="size-5 md:size-6">
+									<Form.InputGroupAddon className="size-5 md:size-6">
 										<IconBox icon="mynaui:lock-password" className="size-full" />
-									</Form.InputLeftItem>
+									</Form.InputGroupAddon>
 
 									<Form.Input
 										type="password"
@@ -445,9 +446,9 @@ function SignUpPage(props: PageProps<"/auth/signup">) {
 									className="h-12 gap-4 rounded-[8px] border-[1.4px] border-medinfo-primary-main
 										px-4 py-3 md:h-[64px] md:py-5"
 								>
-									<Form.InputLeftItem className="size-5 md:size-6">
+									<Form.InputGroupAddon className="size-5 md:size-6">
 										<IconBox icon="mynaui:lock-password" className="size-full" />
-									</Form.InputLeftItem>
+									</Form.InputGroupAddon>
 
 									<Form.Input
 										type="password"

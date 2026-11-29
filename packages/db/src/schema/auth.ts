@@ -1,5 +1,6 @@
 import * as pg from "drizzle-orm/pg-core";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
+import { GENDERS, ROLES } from "../constants";
 
 export const users = pg.pgTable(
 	"users",
@@ -15,7 +16,7 @@ export const users = pg.pgTable(
 		emailVerifiedAt: pg.timestamp({ withTimezone: true }),
 		firstName: pg.text().notNull(),
 		fullName: pg.text().notNull(),
-		gender: pg.text({ enum: ["male", "female"] }).notNull(),
+		gender: pg.text({ enum: GENDERS }).notNull(),
 		googleId: pg.text(),
 		id: pg.uuid().defaultRandom().primaryKey(),
 		lastLoginAt: pg.timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -29,7 +30,7 @@ export const users = pg.pgTable(
 			.notNull()
 			.$type<Array<{ expiresAt: Date; issuedAt: Date; tokenHash: string }>>()
 			.default([]),
-		role: pg.text({ enum: ["doctor", "patient"] }).notNull(),
+		role: pg.text({ enum: ROLES }).notNull(),
 		specialty: pg.text(),
 		suspendedAt: pg.timestamp({ withTimezone: true }),
 		updatedAt: pg

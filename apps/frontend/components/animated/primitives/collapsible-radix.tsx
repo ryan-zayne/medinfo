@@ -16,7 +16,6 @@ type ContextValue = {
 const [CollapsibleContextProvider, useCollapsibleContext] = createCustomContext<ContextValue>();
 
 function CollapsibleRoot(props: React.ComponentProps<typeof CollapsiblePrimitive.Root>) {
-	// eslint-disable-next-line ts-eslint/unbound-method
 	const { defaultOpen, onOpenChange: setOpenProp, open: openProp, ...restOfProps } = props;
 
 	const savedSetOpenProp = useCallbackRef(setOpenProp);
@@ -133,6 +132,5 @@ export {
 	CollapsibleRoot as Root,
 	CollapsibleTrigger as Trigger,
 	CollapsibleContent as Content,
-	// eslint-disable-next-line react-refresh/only-export-components
 	useCollapsibleContext,
 };

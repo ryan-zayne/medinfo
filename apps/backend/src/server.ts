@@ -1,10 +1,47 @@
 import "@colors/colors";
 import { serve } from "@hono/node-server";
-import { consola } from "consola";
-import { app } from "./app";
+import { closeDatabaseConnection, initializeDatabaseConnection } from "@medinfo/db";
+import { registerAuthEventSubscribers } from "./app/auth/services/events";
 import { ENVIRONMENT } from "./config/env";
-import { initializeRedisCacheClient } from "./services/cache";
+import { appLogger } from "./lib/logger";
+import { closeRedisCacheClient, initializeRedisCacheClient } from "./services/cache";
+import {
+	registerEmailDeliveryEventSubscribers,
+	registerEmailEnqueueEventSubscribers,
+} from "./services/queues/events";
 import { startAllQueuesAndWorkers, stopAllQueuesAndWorkers } from "./services/queues/utils/queues";
+
+registerAuthEventSubscribers();
+registerEmailEnqueueEventSubscribers();
+registerEmailDeliveryEventSubscribers();
+
+const closeAllServices = () => {
+	return Promise.allSettled([
+		closeDatabaseConnection(),
+		closeRedisCacheClient(),
+		stopAllQueuesAndWorkers(),
+	]);
+};
+
+try {
+	await Promise.all([initializeDatabaseConnection(), initializeRedisCacheClient()]);
+	await startAllQueuesAndWorkers();
+
+	// eslint-disable-next-line unicorn/no-nonstandard-builtin-properties
+	appLogger.pretty.success("API and background services initialized successfully!".green.italic);
+} catch (error) {
+	appLogger.critical({
+		error,
+		message: "Failed to initialize API or background services",
+	});
+
+	await closeAllServices();
+
+	// eslint-disable-next-line node/no-process-exit, unicorn/no-process-exit
+	process.exit(1);
+}
+
+const { app } = await import("./app");
 
 const server = serve(
 	{
@@ -15,21 +52,29 @@ const server = serve(
 		const message =
 			ENVIRONMENT.NODE_ENV === "development" ? `http://localhost:${info.port}` : `PORT=${info.port}`;
 
-		consola.info(`Server is running on ${message}`.yellow.italic);
-
-		void Promise.all([initializeRedisCacheClient(), startAllQueuesAndWorkers()])
-			.then(() => {
-				consola.success("All services initialized successfully!".green.italic);
-			})
-			.catch((error) => {
-				consola.error("Failed to start server due to service initialization failure", error);
-				server.close(() => {
-					// eslint-disable-next-line node/no-process-exit, unicorn/no-process-exit
-					process.exit(1);
-				});
-			});
+		// eslint-disable-next-line unicorn/no-nonstandard-builtin-properties
+		appLogger.pretty.info(`Server is running on ${message}`.yellow.italic);
 	}
 );
+
+let isShuttingDown = false;
+
+const shutdown = (signal: string) => {
+	if (isShuttingDown) return;
+
+	isShuttingDown = true;
+
+	appLogger.pretty.info(`Received ${signal}; stopping API services...`);
+
+	server.close(() => {
+		void closeAllServices().finally(() => {
+			process.exitCode = 0;
+		});
+	});
+};
+
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));
 
 /**
  *  == UncaughtException handler
@@ -43,9 +88,7 @@ process.on("uncaughtException", (error) => {
 
 	const message = `UNCAUGHT EXCEPTION! 💥 Server Shutting down on ${dateISO}...`;
 
-	consola.error(new Error(message, { cause: error }));
-
-	void stopAllQueuesAndWorkers();
+	appLogger.critical({ error, message });
 
 	// eslint-disable-next-line node/no-process-exit
 	process.exit(1);
@@ -63,15 +106,14 @@ process.on("unhandledRejection", (error) => {
 
 	const message = `UNHANDLED REJECTION! 💥 Server Shutting down on ${dateISO}...`;
 
-	consola.error(new Error(message, { cause: error }));
-
-	void stopAllQueuesAndWorkers();
+	appLogger.critical({ error, message });
 
 	server.close(() => {
-		// eslint-disable-next-line node/no-process-exit
-		process.exit(1);
+		void closeAllServices().finally(() => {
+			// eslint-disable-next-line node/no-process-exit
+			process.exit(1);
+		});
 	});
 });
 
-// eslint-disable-next-line unicorn/prefer-export-from
 export default app;

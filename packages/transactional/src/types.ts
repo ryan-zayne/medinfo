@@ -3,7 +3,11 @@ import type { TemplateLookupType } from "./lookup";
 
 export type WithCommonFields<TObject extends Record<string, unknown>> = TObject & {
 	priority?: "high" | "low";
-	to: string;
+	subject?: string;
+	to: {
+		email: string;
+		name: string;
+	};
 };
 
 type EmailJobOptionsBase = {
@@ -14,6 +18,7 @@ type EmailJobOptionsBase = {
 }[keyof TemplateLookupType];
 
 type EmailJobHooks = {
+	jobId?: string;
 	onError?: () => Awaitable<void>;
 	onSuccess?: () => Awaitable<void>;
 };

@@ -1,3 +1,4 @@
+/* eslint-disable react-you-might-not-need-an-effect/no-reset-all-state-on-prop-change */
 /* eslint-disable react/set-state-in-effect */
 /* eslint-disable react-you-might-not-need-an-effect/no-derived-state */
 /* eslint-disable react-hooks/no-deriving-state-in-effects */
@@ -126,8 +127,6 @@ export {
 	RadioGroupRoot as Root,
 	RadioGroupItem as Item,
 	RadioGroupIndicator as Indicator,
-	// eslint-disable-next-line react-refresh/only-export-components
 	useRadioGroupContext,
-	// eslint-disable-next-line react-refresh/only-export-components
 	useRadioGroupItemContext,
 };

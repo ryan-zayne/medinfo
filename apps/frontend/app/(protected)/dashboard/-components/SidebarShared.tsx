@@ -158,7 +158,7 @@ export function SidebarShared(props: SidebarProps) {
 					<hr className="mx-4 my-12 border-medinfo-light-1" />
 
 					<div className="flex items-center gap-1.5 p-4">
-						<p className="text-[18px]">Hello, {sessionQueryData?.data.user.firstName}</p>
+						<p className="text-[18px]">Hello, {sessionQueryData?.user.firstName}</p>
 						<EmojiHandIcon />
 					</div>
 

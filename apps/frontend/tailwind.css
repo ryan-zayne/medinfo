@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "@zayne-labs/ui-react/css/preset.css";
+@import "shadcn/tailwind.css";
 
 @plugin "@tailwindcss/typography";
 
@@ -71,6 +72,28 @@
 	--breakpoint-md: 780px;
 	--breakpoint-lg: 1000px;
 	--breakpoint-xl: 1280px;
+
+	/*--- Animations ---*/
+	--animate-fade-in: fade-in 300ms ease;
+	--animate-fade-out: fade-out 300ms ease;
+
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	@keyframes fade-out {
+		from {
+			opacity: 1;
+		}
+		to {
+			opacity: 0;
+		}
+	}
 }
 
 /* ------------------*/
@@ -122,6 +145,12 @@
 	--color-sonner-error-text: hsl(358, 100%, 81%);
 	--color-sonner-error-border: hsl(357, 89%, 16%);
 
+	--color-shadcn-chart-1: oklch(0.646 0.222 41.116);
+	--color-shadcn-chart-2: oklch(0.6 0.118 184.704);
+	--color-shadcn-chart-3: oklch(0.398 0.07 227.392);
+	--color-shadcn-chart-4: oklch(0.828 0.189 84.429);
+	--color-shadcn-chart-5: oklch(0.769 0.188 70.08);
+
 	--animate-accordion-down: accordion-down 0.2s ease-out;
 	--animate-accordion-up: accordion-up 0.2s ease-out;
 	--animate-collapsible-down: collapsible-down 0.2s ease-in-out;
@@ -168,20 +197,12 @@
 /* Custom Properties */
 /*-------------------*/
 @layer base {
-	:root {
-		--chart-1: oklch(0.646 0.222 41.116);
-		--chart-2: oklch(0.6 0.118 184.704);
-		--chart-3: oklch(0.398 0.07 227.392);
-		--chart-4: oklch(0.828 0.189 84.429);
-		--chart-5: oklch(0.769 0.188 70.08);
-	}
-
 	.dark {
-		--chart-1: oklch(0.488 0.243 264.376);
-		--chart-2: oklch(0.696 0.17 162.48);
-		--chart-3: oklch(0.769 0.188 70.08);
-		--chart-4: oklch(0.627 0.265 303.9);
-		--chart-5: oklch(0.645 0.246 16.439);
+		--color-shadcn-chart-1: oklch(0.488 0.243 264.376);
+		--color-shadcn-chart-2: oklch(0.696 0.17 162.48);
+		--color-shadcn-chart-3: oklch(0.769 0.188 70.08);
+		--color-shadcn-chart-4: oklch(0.627 0.265 303.9);
+		--color-shadcn-chart-5: oklch(0.645 0.246 16.439);
 	}
 }
 

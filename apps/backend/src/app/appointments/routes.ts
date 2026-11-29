@@ -7,6 +7,8 @@ import {
 } from "@medinfo/shared/validation/backendApiSchema";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { rateLimiter } from "hono-rate-limiter";
+import { userRateLimiterOptions } from "@/config/rateLimiterOptions";
 import { AppError, AppJsonResponse } from "@/lib/utils";
 import { authMiddleware, authorizeRoleMiddleware, validateWithZodMiddleware } from "@/middleware";
 import { getTopDoctors } from "./services/matchDoctorAlgo";
@@ -15,6 +17,7 @@ import { createMeeting, deleteMeeting } from "./services/zoomApi/api";
 const appointmentsRoutes = new Hono()
 	.basePath("/appointments")
 	.use(authMiddleware)
+	.use(rateLimiter(userRateLimiterOptions))
 	.post(
 		"/match-doctor",
 		authorizeRoleMiddleware(["patient"]),

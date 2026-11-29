@@ -6,6 +6,9 @@
 	"exports": {
 		"./emails": "./src/index.ts"
 	},
+	"engines": {
+		"node": ">=24"
+	},
 	"scripts": {
 		"build": "tsdown",
 		"dev": "email dev --port 3001",
@@ -15,25 +18,24 @@
 	},
 	"dependencies": {
 		"@medinfo/shared": "workspace:*",
-		"@react-email/ui": "6.1.5",
-		"@zayne-labs/toolkit-react": "0.12.54",
-		"@zayne-labs/toolkit-type-helpers": "0.12.54",
-		"react": "19.2.6",
-		"react-dom": "19.2.6",
-		"react-email": "6.1.5"
+		"@zayne-labs/toolkit-react": "0.13.4",
+		"@zayne-labs/toolkit-type-helpers": "0.13.4",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"react-email": "6.11.17"
 	},
 	"devDependencies": {
 		"@total-typescript/ts-reset": "0.6.1",
-		"@types/react": "19.2.15",
-		"@types/react-dom": "19.2.3",
-		"@zayne-labs/prettier-config": "0.13.13",
-		"@zayne-labs/tsconfig": "0.13.13",
-		"prettier": "3.8.3",
-		"prettier-plugin-classnames": "0.10.1",
-		"prettier-plugin-merge": "0.10.1",
-		"prettier-plugin-tailwindcss": "0.8.0",
-		"tailwindcss": "4.3.0",
-		"tsdown": "0.22.0",
+		"@types/react": "19.3.3",
+		"@types/react-dom": "19.3.0",
+		"@zayne-labs/prettier-config": "0.15.0",
+		"@zayne-labs/tsconfig": "0.15.0",
+		"prettier": "3.10.1",
+		"prettier-plugin-classnames": "0.10.5",
+		"prettier-plugin-merge": "0.10.2",
+		"prettier-plugin-tailwindcss": "0.8.1",
+		"tailwindcss": "4.3.5",
+		"tsdown": "0.23.7",
 		"typescript": "6.0.3"
 	}
 }

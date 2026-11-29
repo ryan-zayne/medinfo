@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { Main } from "../-components";
 import { LibraryFilter } from "./LibraryFilter";
 
@@ -16,9 +15,7 @@ function LibraryPage() {
 				</p>
 			</section>
 
-			<Suspense>
-				<LibraryFilter />
-			</Suspense>
+			<LibraryFilter />
 		</Main>
 	);
 }

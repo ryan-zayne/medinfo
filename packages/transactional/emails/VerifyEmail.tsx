@@ -1,4 +1,3 @@
-import * as React from "react";
 import { Button, Heading, render, Section, Text } from "react-email";
 import { FRONTEND_URL } from "../src/constants";
 import { BaseLayout } from "../src/layouts/BaseLayout";

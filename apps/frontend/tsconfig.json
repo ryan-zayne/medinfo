@@ -1,12 +1,13 @@
 {
-	"extends": ["../../tsconfig.base.json", "@zayne-labs/tsconfig/bundler/next"],
+	"extends": ["@zayne-labs/tsconfig/bundler/next"],
 
 	"compilerOptions": {
 		"paths": {
 			"@/*": ["./*"]
-		}
+		},
+		"types": ["node"]
 	},
 
-	"include": ["**/*.ts", "**/*.tsx", ".next/dev/types/**/*.ts"],
+	"include": ["**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
 	"exclude": ["node_modules"]
 }

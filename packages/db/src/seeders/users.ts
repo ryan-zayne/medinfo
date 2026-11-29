@@ -1,9 +1,11 @@
 import { faker } from "@faker-js/faker";
+import { getDatabaseSeedEnv } from "@medinfo/env/backend";
 import { hash } from "@node-rs/argon2";
 import { consola } from "consola";
-import { ENVIRONMENT } from "@/config/env";
 import { db } from "../db";
 import { users, type InsertUserType } from "../schema";
+
+const ENVIRONMENT = getDatabaseSeedEnv();
 
 const MEDICAL_SPECIALTIES = [
 	"Cardiology",

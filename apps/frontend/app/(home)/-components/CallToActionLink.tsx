@@ -12,7 +12,7 @@ function CallToActionLink(
 	const { buttonProps, ...restOfProps } = props;
 	const sessionQueryResult = useQuery(sessionQuery());
 
-	const userSession = sessionQueryResult.data?.data.user;
+	const userSession = sessionQueryResult.data?.user;
 
 	return (
 		<Button asChild={true} {...buttonProps}>

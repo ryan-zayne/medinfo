@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { consola } from "consola";
 import { findUpSync } from "find-up-simple";
@@ -11,6 +12,9 @@ export const backendEnvSchema = z.object({
 	...sharedEnvSchema.shape,
 	ACCESS_JWT_EXPIRES_IN: z.string().transform((value) => evaluateString<number>(value)),
 	ACCESS_SECRET: z.string(),
+	BREVO_API_KEY: z.string(),
+	BULL_BOARD_PASSWORD: z.string().min(8),
+	BULL_BOARD_USERNAME: z.string().min(3),
 	CLOUDINARY_API_KEY: z.string(),
 	CLOUDINARY_API_SECRET: z.string(),
 	CLOUDINARY_CLOUD_NAME: z.string(),
@@ -27,9 +31,10 @@ export const backendEnvSchema = z.object({
 	GOOGLE_AUTH_API_KEY: z.string(),
 	GOOGLE_CLIENT_ID: z.string(),
 	GOOGLE_CLIENT_SECRET: z.string(),
-	LOG_LEVEL: z.literal(["debug", "info", "warn", "error", "fatal", "silent"]).default("info"),
+	LOG_LEVEL: z.literal(["debug", "info", "warn", "error", "fatal", "silent", "trace"]).default("info"),
 	NODE_ENV: z.literal(["development", "production"]).default("development"),
 	PORT: z.coerce.number().default(8000),
+	PROCESS_TYPE: z.literal(["api", "worker"]).default("api"),
 	REDIS_CACHE_URL: z.url(),
 	REDIS_CACHE_URL_DEV: z.literal("redis://localhost:6381").default("redis://localhost:6381"),
 	REDIS_QUEUE_URL: z.url(),
@@ -42,15 +47,29 @@ export const backendEnvSchema = z.object({
 	ZOOM_CLIENT_SECRET: z.string(),
 });
 
+export const databaseEnvSchema = backendEnvSchema.pick({
+	DATABASE_URL: true,
+	DATABASE_URL_DEV: true,
+	DB_MIGRATING: true,
+	DB_SEEDING: true,
+	NODE_ENV: true,
+});
+
+export const databaseSeedEnvSchema = databaseEnvSchema.extend({
+	SEED_PASSWORD: backendEnvSchema.shape.SEED_PASSWORD,
+});
+
 const packageJson = findUpSync("pnpm-workspace.yaml", { cwd: import.meta.dirname });
 
 const monorepoRoot = packageJson ? path.dirname(packageJson) : null;
 
-monorepoRoot && process.loadEnvFile(path.resolve(monorepoRoot, "apps/backend/.env"));
+const backendEnvFilePath = monorepoRoot ? path.resolve(monorepoRoot, "apps/backend/.env") : null;
 
-export const getBackendEnv = () => {
+backendEnvFilePath && existsSync(backendEnvFilePath) && process.loadEnvFile(backendEnvFilePath);
+
+const parseEnvironment = <Schema extends z.ZodType>(schema: Schema): z.infer<Schema> => {
 	// eslint-disable-next-line node/no-process-env
-	const result = backendEnvSchema.safeParse(process.env);
+	const result = schema.safeParse(process.env);
 
 	if (!result.success) {
 		const missingKeys = Object.keys(z.flattenError(result.error).fieldErrors);
@@ -59,6 +78,7 @@ export const getBackendEnv = () => {
 
 		const error = new Error(errorMessage, { cause: z.flattenError(result.error).fieldErrors });
 
+		// eslint-disable-next-line unicorn/no-error-property-assignment -- Needed here
 		error.stack = "";
 
 		consola.error(error);
@@ -68,3 +88,9 @@ export const getBackendEnv = () => {
 
 	return result.data;
 };
+
+export const getBackendEnv = () => parseEnvironment(backendEnvSchema);
+
+export const getDatabaseEnv = () => parseEnvironment(databaseEnvSchema);
+
+export const getDatabaseSeedEnv = () => parseEnvironment(databaseSeedEnvSchema);

@@ -1,3 +1,5 @@
+/* eslint-disable react-you-might-not-need-an-effect/no-external-store-subscription */
+/* eslint-disable react-you-might-not-need-an-effect/no-pass-data-to-parent */
 /* eslint-disable react-you-might-not-need-an-effect/no-event-handler */
 "use client";
 
@@ -8,7 +10,6 @@ import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-reac
 import { useEffect, useMemo, useState } from "react";
 import { cnMerge } from "@/lib/utils/cn";
 import { IconBox } from "../common/IconBox";
-import { Slot } from "../common/slot";
 import { shadcnButtonVariants, type ShadcnButtonProps } from "./constants";
 
 type CarouselApi = UseEmblaCarouselType[1];
@@ -95,13 +96,12 @@ function CarouselRoot(props: CarouselProps & React.ComponentProps<"div">) {
 		if (!carouselApi) return;
 
 		const onSelect = () => {
-			/* eslint-disable react/set-state-in-effect */
 			setCanScrollPrev(carouselApi.canScrollPrev());
 			setCanScrollNext(carouselApi.canScrollNext());
 			setSelectedIndex(carouselApi.selectedScrollSnap());
-			/* eslint-enable react/set-state-in-effect */
 		};
 
+		// eslint-disable-next-line react/set-state-in-effect
 		onSelect();
 
 		carouselApi.on("reInit", onSelect);
@@ -179,15 +179,13 @@ function CarouselContent(props: React.ComponentProps<"div">) {
 	);
 }
 
-function CarouselItem(props: React.ComponentProps<"div"> & { asChild?: boolean }) {
-	const { asChild, className, ...restOfProps } = props;
-
-	const Component = asChild ? Slot.Root : "div";
+function CarouselItem(props: React.ComponentProps<"div">) {
+	const { className, ...restOfProps } = props;
 
 	// const { orientation } = useCarouselContext();
 
 	return (
-		<Component
+		<div
 			role="group"
 			aria-roledescription="slide"
 			data-slot="carousel-item"

@@ -1,15 +1,14 @@
 import type { EmailJobOptions } from "@medinfo/transactional/emails";
 import { Queue, QueueEvents, Worker } from "bullmq";
-import { consola } from "consola";
+import { emitAppEvent } from "@/lib/events";
+import { appLogger } from "@/lib/logger";
 import { sendEmail } from "../email/send";
 import { redisQueueClient } from "./utils/queueClient";
 
-const emailQueueKey = "emailQueue";
+const emailQueueName = "emailQueue";
 
-const connection = redisQueueClient as never;
-
-export const emailQueue = new Queue<EmailJobOptions>(emailQueueKey, {
-	connection,
+export const emailQueue = new Queue<EmailJobOptions>(emailQueueName, {
+	connection: redisQueueClient,
 	defaultJobOptions: {
 		attempts: 3,
 		backoff: {
@@ -20,16 +19,30 @@ export const emailQueue = new Queue<EmailJobOptions>(emailQueueKey, {
 });
 
 export const addEmailToQueue = async (options: EmailJobOptions) => {
-	const { data, onError, onSuccess, type } = options;
+	const { data, jobId, onError, onSuccess, type } = options;
 
 	try {
+		emitAppEvent("email.enqueueRequested", {
+			emailType: type,
+			recipient: data.to.email,
+		});
+
 		await emailQueue.add(type, options, {
 			...(data.priority !== "high" && { priority: 2 }),
+			...(jobId && { jobId }),
 		});
 
 		await onSuccess?.();
 	} catch (error) {
-		consola.error(new Error(`Failed to enqueue '${type}' email to '${data.to}'`, { cause: error }));
+		emitAppEvent("email.enqueueFailed", {
+			emailType: type,
+			error,
+			recipient: data.to.email,
+		});
+
+		appLogger.pretty.error(
+			new Error(`Failed to enqueue '${type}' email to '${data.to.email}'`, { cause: error })
+		);
 
 		await onError?.();
 
@@ -37,18 +50,35 @@ export const addEmailToQueue = async (options: EmailJobOptions) => {
 	}
 };
 
-// == Lazy initialization - only create when Redis is connected
 let emailWorker: Worker<EmailJobOptions> | null = null;
-let emailQueueEvent: QueueEvents | null = null;
+let emailQueueEvents: QueueEvents | null = null;
 
-const getEmailWorker = () => {
-	emailWorker ??= new Worker<EmailJobOptions>(
-		emailQueueKey,
+const createEmailWorker = () => {
+	const worker = new Worker<EmailJobOptions>(
+		emailQueueName,
 		async (job) => {
-			await sendEmail(job.data);
+			const jobLogger = appLogger.child({ jobId: job.id, jobType: job.name, queue: emailQueueName });
+
+			jobLogger.info(
+				{ emailType: job.data.type, recipient: job.data.data.to.email },
+				`Processing ${job.data.type} email to ${job.data.data.to.email}`
+			);
+
+			const result = await sendEmail(job.data);
+
+			emitAppEvent("email.sent", {
+				emailType: job.data.type,
+				recipient: job.data.data.to.email,
+				...result,
+			});
+
+			jobLogger.info(
+				{ messageId: result.messageId, recipient: job.data.data.to.email },
+				`Successfully sent ${job.data.type} email to ${job.data.data.to.email}`
+			);
 		},
 		{
-			connection,
+			connection: redisQueueClient,
 			limiter: {
 				duration: 1000,
 				max: 1,
@@ -64,65 +94,69 @@ const getEmailWorker = () => {
 		}
 	);
 
-	emailWorker.on("error", (error) => {
-		consola.error(
-			new Error(
-				`Error processing email job: ${error.message}. Redis Status: ${redisQueueClient.status}`,
-				{ cause: error }
-			)
-		);
+	worker.on("error", (error) => {
+		appLogger.critical({
+			error,
+			message: `Error processing email job: ${error.message}. Redis Status: ${redisQueueClient.status}`,
+		});
 	});
 
-	emailWorker.on("stalled", (jobId) => {
-		consola.warn(`Job ''${jobId}'' stalled - will be retried by another worker`);
+	worker.on("stalled", (jobId) => {
+		const jobLogger = appLogger.child({ jobId, queue: emailQueueName });
+		jobLogger.warn("Email job stalled - another worker will retry");
 	});
 
-	return emailWorker;
+	return worker;
 };
 
-const getEmailQueueEvents = () => {
-	emailQueueEvent ??= new QueueEvents(emailQueueKey, { connection });
+const createEmailQueueEvents = () => {
+	const queueEvents = new QueueEvents<unknown>(emailQueueName, { connection: redisQueueClient });
 
-	emailQueueEvent.on("failed", ({ failedReason, jobId }) => {
-		consola.error(`Job '${jobId}' failed with error ${failedReason}`, { failedReason });
+	queueEvents.on("failed", ({ failedReason, jobId }) => {
+		const jobLogger = appLogger.child({ jobId, queue: emailQueueName });
+		jobLogger.error({ failedReason }, `Email job failed: ${failedReason}`);
 	});
 
-	emailQueueEvent.on("waiting", ({ jobId }) => {
-		consola.info(`Job '${jobId}' is waiting`);
+	queueEvents.on("waiting", ({ jobId }) => {
+		const jobLogger = appLogger.child({ jobId, queue: emailQueueName });
+		jobLogger.info("Email job waiting in queue");
 	});
 
-	emailQueueEvent.on("completed", ({ jobId, returnvalue }) => {
-		consola.info(`Job '${jobId}' completed`, { returnvalue });
+	queueEvents.on("completed", ({ jobId, returnvalue }) => {
+		const jobLogger = appLogger.child({ jobId, queue: emailQueueName });
+		jobLogger.info({ returnvalue }, "Email job completed successfully");
 	});
 
-	emailQueueEvent.on("retries-exhausted", ({ attemptsMade, jobId }) => {
-		consola.error(`Job '${jobId}' failed after ${attemptsMade} attempts - no more retries`);
+	queueEvents.on("retries-exhausted", ({ attemptsMade, jobId }) => {
+		appLogger.pretty.error(`Job '${jobId}' failed after ${attemptsMade} attempts - no more retries`);
 	});
 
-	emailQueueEvent.on("progress", ({ data, jobId }) => {
-		consola.debug(`Job '${jobId}' progress:`, { data });
+	queueEvents.on("progress", ({ data, jobId }) => {
+		appLogger.pretty.debug(`Job '${jobId}' progress:`, { data });
 	});
 
-	return emailQueueEvent;
+	return queueEvents;
 };
 
 export const startEmailQueueAndWorker = async () => {
-	// == Ensure Redis is connected before creating Worker/QueueEvents
 	if (redisQueueClient.status === "wait") {
 		await redisQueueClient.connect();
 	}
 
-	// == Now create Worker and QueueEvents (Redis is ready)
-	const worker = getEmailWorker();
-	const queueEvents = getEmailQueueEvents();
+	emailWorker ??= createEmailWorker();
+	emailQueueEvents ??= createEmailQueueEvents();
 
-	await Promise.all([emailQueue.waitUntilReady(), queueEvents.waitUntilReady(), worker.waitUntilReady()]);
+	await Promise.all([
+		emailQueue.waitUntilReady(),
+		emailQueueEvents.waitUntilReady(),
+		emailWorker.waitUntilReady(),
+	]);
 
-	consola.info("Email queue and worker are ready!");
+	appLogger.pretty.info("Email queue and worker are ready!");
 };
 
 export const stopEmailQueueAndWorker = async () => {
-	await Promise.all([emailWorker?.close(), emailQueueEvent?.close(), emailQueue.close()]);
+	await Promise.all([emailWorker?.close(), emailQueueEvents?.close(), emailQueue.close()]);
 
-	consola.info("Email queue and worker closed!");
+	appLogger.pretty.info("Email queue and worker closed!");
 };

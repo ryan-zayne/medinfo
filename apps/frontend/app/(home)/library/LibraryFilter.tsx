@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
+import { Suspense } from "react";
 import { For } from "@/components/common/for";
 import { IconBox } from "@/components/common/IconBox";
 import { NavLink } from "@/components/common/NavLink";
@@ -12,7 +13,7 @@ import { allDiseasesQuery } from "@/lib/react-query/queryOptions";
 import { cnJoin } from "@/lib/utils/cn";
 import { DiseaseCard, DiseaseCardSkeleton } from "./DiseaseCard";
 
-export function LibraryFilter() {
+function LibraryFilterImpl() {
 	const allDiseasesQueryResult = useQuery(allDiseasesQuery());
 
 	const [view, setView] = useQueryState(
@@ -121,5 +122,13 @@ export function LibraryFilter() {
 				</NavLink>
 			</section>
 		</>
+	);
+}
+
+export function LibraryFilter() {
+	return (
+		<Suspense>
+			<LibraryFilterImpl />
+		</Suspense>
 	);
 }

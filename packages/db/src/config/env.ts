@@ -1,3 +1,3 @@
-import { getBackendEnv } from "@medinfo/env/backend";
+import { getDatabaseEnv } from "@medinfo/env/backend";
 
-export const ENVIRONMENT = getBackendEnv();
+export const ENVIRONMENT = getDatabaseEnv();

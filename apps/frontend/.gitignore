@@ -11,9 +11,8 @@
 
 # next.js
 .next/**
-!.next/dev/
-!.next/dev/types/
-!.next/dev/types/*
+!.next/types/
+!.next/types/*
 /out/
 
 # production

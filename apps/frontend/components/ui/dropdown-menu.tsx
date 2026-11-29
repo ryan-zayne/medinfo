@@ -27,12 +27,12 @@ function DropdownMenuContent(props: React.ComponentProps<typeof DropdownMenuPrim
 				className={cnMerge(
 					`z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-32
 					origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto
-					rounded-md border bg-shadcn-popover p-1 text-shadcn-popover-foreground shadow-md
-					data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2
-					data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2
-					data-[state=closed]:animate-out data-[state=closed]:fade-out-0
-					data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0
-					data-[state=open]:zoom-in-95`,
+					rounded-md border border-transparent bg-shadcn-popover p-1 text-shadcn-popover-foreground
+					shadow-xl shadow-black/20 data-[side=bottom]:slide-in-from-top-2
+					data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2
+					data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out
+					data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in
+					data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95`,
 					className
 				)}
 				{...restOfProps}
@@ -58,13 +58,13 @@ function DropdownMenuItem(
 			data-slot="dropdown-menu-item"
 			data-variant={variant}
 			className={cnMerge(
-				`relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden
-				select-none focus:bg-shadcn-accent focus:text-shadcn-accent-foreground
-				data-disabled:pointer-events-none data-disabled:opacity-50
+				`relative flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none
+				focus:bg-shadcn-accent focus:text-shadcn-accent-foreground
 				data-[variant=destructive]:text-shadcn-destructive
 				data-[variant=destructive]:focus:bg-shadcn-destructive/10
 				data-[variant=destructive]:focus:text-shadcn-destructive
-				dark:data-[variant=destructive]:focus:bg-shadcn-destructive/20 [&_svg]:pointer-events-none
+				dark:data-[variant=destructive]:focus:bg-shadcn-destructive/20
+				data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none
 				[&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4
 				[&_svg:not([class*='text-'])]:text-shadcn-muted-foreground
 				data-[variant=destructive]:*:[svg]:text-shadcn-destructive!`,
@@ -85,8 +85,8 @@ function DropdownMenuCheckboxItem(
 		<DropdownMenuPrimitive.CheckboxItem
 			data-slot="dropdown-menu-checkbox-item"
 			className={cnMerge(
-				`relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm
-				outline-hidden select-none focus:bg-shadcn-accent focus:text-shadcn-accent-foreground
+				`relative flex items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden
+				select-none focus:bg-shadcn-accent focus:text-shadcn-accent-foreground
 				data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none
 				[&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
 				className
@@ -118,8 +118,8 @@ function DropdownMenuRadioItem(
 	return (
 		<DropdownMenuPrimitive.RadioItem
 			className={cnMerge(
-				`relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm
-				outline-hidden select-none focus:bg-shadcn-accent focus:text-shadcn-accent-foreground
+				`relative flex items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden
+				select-none focus:bg-shadcn-accent focus:text-shadcn-accent-foreground
 				data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none
 				[&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
 				className
@@ -188,7 +188,7 @@ function DropdownMenuSubTrigger(
 		<DropdownMenuPrimitive.SubTrigger
 			data-slot="dropdown-menu-sub-trigger"
 			className={cnMerge(
-				`flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-hidden select-none
+				`flex items-center rounded-sm px-2 py-1.5 text-sm outline-hidden select-none
 				focus:bg-shadcn-accent focus:text-shadcn-accent-foreground data-[state=open]:bg-shadcn-accent
 				data-[state=open]:text-shadcn-accent-foreground`,
 				inset && "pl-8",
@@ -210,11 +210,12 @@ function DropdownMenuSubContent(props: React.ComponentProps<typeof DropdownMenuP
 			data-slot="dropdown-menu-sub-content"
 			className={cnMerge(
 				`z-50 min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden
-				rounded-md border bg-shadcn-popover p-1 text-shadcn-popover-foreground shadow-lg
-				data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2
-				data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2
-				data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95
-				data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95`,
+				rounded-md border border-transparent bg-shadcn-popover p-1 text-shadcn-popover-foreground
+				shadow-xl shadow-black/20 data-[side=bottom]:slide-in-from-top-2
+				data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2
+				data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out
+				data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in
+				data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95`,
 				className
 			)}
 			{...restOfProps}

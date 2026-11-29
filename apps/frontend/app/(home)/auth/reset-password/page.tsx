@@ -85,9 +85,9 @@ function ResetPasswordPage(props: PageProps<"/auth/reset-password">) {
 									className="h-12 gap-4 rounded-[8px] border-[1.4px] border-medinfo-primary-main
 										px-4 py-3 md:h-[64px] md:py-5"
 								>
-									<Form.InputLeftItem className="size-5 md:size-6">
+									<Form.InputGroupAddon className="size-5 md:size-6">
 										<IconBox icon="mynaui:lock-password" className="size-full" />
-									</Form.InputLeftItem>
+									</Form.InputGroupAddon>
 
 									<Form.Input
 										type="password"
@@ -110,9 +110,9 @@ function ResetPasswordPage(props: PageProps<"/auth/reset-password">) {
 									className="h-12 gap-4 rounded-[8px] border-[1.4px] border-medinfo-primary-main
 										px-4 py-3 md:h-[64px] md:py-5"
 								>
-									<Form.InputLeftItem className="size-5 md:size-6">
+									<Form.InputGroupAddon className="size-5 md:size-6">
 										<IconBox icon="mynaui:lock-password" className="size-full" />
-									</Form.InputLeftItem>
+									</Form.InputGroupAddon>
 
 									<Form.Input
 										type="password"

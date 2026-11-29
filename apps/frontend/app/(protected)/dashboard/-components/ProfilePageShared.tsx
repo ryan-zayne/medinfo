@@ -16,7 +16,7 @@ const ChangePasswordSchema = backendApiSchemaRoutes["@patch/auth/change-password
 
 function ProfilePageShared() {
 	const { data: sessionData } = useSuspenseQuery(sessionQuery());
-	const user = sessionData.data.user;
+	const user = sessionData.user;
 
 	const userIdentityForm = useForm({
 		resolver: zodResolver(

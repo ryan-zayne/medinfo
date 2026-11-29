@@ -38,7 +38,7 @@ export const sendVerificationEmail = async (
 		data: {
 			email: user.email,
 			name: user.firstName,
-			to: user.email,
+			to: { email: user.email, name: user.firstName },
 			validationCode: rawCode,
 		},
 		onError: async () => {
@@ -90,7 +90,7 @@ export const sendPasswordResetEmail = async (
 		data: {
 			name: user.firstName,
 			priority: "high",
-			to: user.email,
+			to: { email: user.email, name: user.firstName },
 			token: rawEncodedToken,
 		},
 		onError: async () => {
@@ -107,7 +107,7 @@ export const sendResetPasswordCompleteEmail = async (
 		data: {
 			name: user.firstName,
 			priority: "high",
-			to: user.email,
+			to: { email: user.email, name: user.firstName },
 		},
 		type: "resetPasswordComplete",
 	});

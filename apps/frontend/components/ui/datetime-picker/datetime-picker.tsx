@@ -2,10 +2,10 @@ import { useControllableState } from "@zayne-labs/toolkit-react";
 import type { InferProps } from "@zayne-labs/toolkit-react/utils";
 import { isFunction } from "@zayne-labs/toolkit-type-helpers";
 import { format } from "date-fns";
+import { useState } from "react";
 import { ForWithWrapper } from "@/components/common/for";
 import { IconBox } from "@/components/common/IconBox";
 import { cnJoin, cnMerge } from "@/lib/utils/cn";
-import { buttonVariants } from "../button";
 import { Calendar, CalendarDayButton } from "../calender";
 import { shadcnButtonVariants } from "../constants";
 import * as Popover from "../popover";
@@ -63,6 +63,7 @@ export function DateTimePicker(props: DatePickerProps) {
 		onChange: onDateStringChangeProp,
 		prop: dateStringProp,
 	});
+	const [isOpen, setIsOpen] = useState(false);
 
 	const date = getDateFromString(dateString);
 
@@ -71,36 +72,35 @@ export function DateTimePicker(props: DatePickerProps) {
 	const showDatePicker = variant === "date" || variant === "datetime";
 
 	return (
-		<Popover.Root>
+		<Popover.Root open={isOpen} onOpenChange={setIsOpen}>
 			<Popover.Trigger asChild={true}>
 				<button
 					type="button"
 					className={cnMerge(
-						buttonVariants({ theme: "primary-outline", withInteractions: true }),
-						"w-full justify-between text-[14px] text-medinfo-body-color md:w-full",
+						shadcnButtonVariants({ variant: "outline" }),
+						"w-full justify-between text-[14px] font-medium text-black",
 						className
 					)}
 				>
-					<span className={cnJoin(!date && "text-medinfo-dark-4")}>
+					<span className={cnJoin(!date && "text-medinfo-body-color/70")}>
 						{date ? format(date, dateFormats?.visibleDate ?? "PPP") : placeholder}
 					</span>
 
-					<IconBox icon="solar:calendar-outline" className="size-5" />
+					<IconBox icon="lucide:calendar-clock" className="size-5 text-medinfo-body-color" />
 				</button>
 			</Popover.Trigger>
 
-			<Popover.Content
-				className="flex w-fit rounded-[10px] border-[1.4px] border-medinfo-primary-main p-0"
-			>
+			<Popover.Content className="flex w-fit rounded-[10px] p-0">
 				{showDatePicker && (
 					<Calendar
 						mode="single"
 						captionLayout="dropdown"
+						defaultMonth={date}
 						classNames={{
-							button_next: "hover:bg-medinfo-primary-lighter hover:text-shadcn-primary-foreground",
+							button_next: "hover:bg-medinfo-primary-subtle/60 hover:text-medinfo-primary-darker",
 							button_previous:
-								"hover:bg-medinfo-primary-lighter hover:text-shadcn-primary-foreground",
-							today: "bg-medinfo-primary-lighter",
+								"hover:bg-medinfo-primary-subtle/60 hover:text-medinfo-primary-darker",
+							today: "bg-medinfo-primary-subtle/60",
 
 							...calenderClassNames,
 						}}
@@ -110,8 +110,10 @@ export function DateTimePicker(props: DatePickerProps) {
 								<CalendarDayButton
 									{...innerProps}
 									className={cnMerge(
-										`hover:bg-medinfo-primary-subtle hover:text-medinfo-body-color
-										data-[selected-single=true]:bg-medinfo-primary-main`,
+										`hover:bg-medinfo-primary-subtle/60 hover:text-medinfo-primary-darker
+										data-[selected-single=true]:bg-medinfo-primary-main
+										data-[selected-single=true]:text-white
+										data-[selected-single=true]:hover:bg-medinfo-primary-main/80`,
 										innerProps.className
 									)}
 								/>
@@ -123,7 +125,11 @@ export function DateTimePicker(props: DatePickerProps) {
 						onSelect={(selectedDate) => {
 							if (!selectedDate) return;
 
-							setDateString(format(selectedDate, dateFormats?.onChangeDate ?? "MM-dd-yyyy"));
+							setDateString(format(selectedDate, dateFormats?.onChangeDate ?? "dd-MM-yyyy"));
+
+							if (variant === "date") {
+								setIsOpen(false);
+							}
 						}}
 						{...restOfCalenderProps}
 					/>
@@ -197,9 +203,9 @@ function TimePicker(props: TimePickerProps) {
 		minuteOrder = "preserve",
 	} = timeSettings ?? {};
 
-	const hourRange = timeSettings?.hourRange ?? [...Array(24).keys()];
+	const hourRange = timeSettings?.hourRange ?? Array(24).keys().toArray();
 
-	const minuteRange = timeSettings?.minuteRange ?? [...Array(60).keys()];
+	const minuteRange = timeSettings?.minuteRange ?? Array(60).keys().toArray();
 
 	function handleTimeChange(variant: "am-pm" | "hour" | "minute", value: number | string) {
 		const newDate = new Date(dateValue);
@@ -230,7 +236,7 @@ function TimePicker(props: TimePickerProps) {
 					const hour24 = (hourNumber % 12) + (isPM ? 12 : 0);
 					const oppositeHour24 = (hour24 + 12) % 24;
 
-					hourRange.includes(hour24) ? newDate.setHours(hour24) : newDate.setHours(oppositeHour24);
+					newDate.setHours(hourRange.includes(hour24) ? hour24 : newDate.setHours(oppositeHour24));
 					break;
 				}
 
@@ -278,7 +284,7 @@ function TimePicker(props: TimePickerProps) {
 	});
 
 	return (
-		<div className="flex max-h-[300px] w-fit divide-x divide-medinfo-primary-main">
+		<div className="flex max-h-[300px] w-fit divide-x divide-shadcn-border">
 			<ScrollArea.Root>
 				<ForWithWrapper
 					className="flex flex-col p-2"
@@ -288,6 +294,7 @@ function TimePicker(props: TimePickerProps) {
 							key={hour}
 							type="button"
 							data-selected={
+								// eslint-disable-next-line unicorn/prefer-minimal-ternary
 								hourVariant === "12-hour" ?
 									resolve12HourVariant(dateValue.getHours()) === hour
 								:	dateValue.getHours() === hour
@@ -295,7 +302,7 @@ function TimePicker(props: TimePickerProps) {
 							className={cnMerge(
 								"aspect-square shrink-0",
 								shadcnButtonVariants({ size: "icon", variant: "ghost" }),
-								`hover:bg-medinfo-primary-subtle hover:text-medinfo-body-color
+								`hover:bg-medinfo-primary-subtle/60 hover:text-medinfo-primary-darker
 								data-[selected=true]:bg-medinfo-primary-main
 								data-[selected=true]:text-shadcn-primary-foreground`
 							)}
@@ -320,7 +327,7 @@ function TimePicker(props: TimePickerProps) {
 							className={cnMerge(
 								"aspect-square shrink-0",
 								shadcnButtonVariants({ size: "icon", variant: "ghost" }),
-								`hover:bg-medinfo-primary-subtle hover:text-medinfo-body-color
+								`hover:bg-medinfo-primary-subtle/60 hover:text-medinfo-primary-darker
 								data-[selected=true]:bg-medinfo-primary-main
 								data-[selected=true]:text-shadcn-primary-foreground`
 							)}
@@ -349,7 +356,7 @@ function TimePicker(props: TimePickerProps) {
 								className={cnMerge(
 									"aspect-square shrink-0",
 									shadcnButtonVariants({ size: "icon", variant: "ghost" }),
-									`hover:bg-medinfo-primary-subtle hover:text-medinfo-body-color
+									`hover:bg-medinfo-primary-subtle/60 hover:text-medinfo-primary-darker
 									data-[selected=true]:bg-medinfo-primary-main
 									data-[selected=true]:text-shadcn-primary-foreground`
 								)}

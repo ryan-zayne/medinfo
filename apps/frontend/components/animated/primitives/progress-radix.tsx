@@ -43,9 +43,4 @@ function ProgressIndicator(props: React.ComponentProps<typeof MotionProgressIndi
 	);
 }
 
-export {
-	ProgressRoot as Root,
-	ProgressIndicator as Indicator,
-	// eslint-disable-next-line react-refresh/only-export-components
-	useProgressContext,
-};
+export { ProgressRoot as Root, ProgressIndicator as Indicator, useProgressContext };

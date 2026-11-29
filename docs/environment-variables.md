@@ -74,7 +74,7 @@ This document lists all environment variables required by MedInfo backend applic
    ```
 
 3. **Configure external services**:
-   - See [external-services.md](./external-services.md) for setup instructions
+   - See [external-services.md](external-services.md) for setup instructions
 
 4. **Test configuration**:
    ```bash
@@ -92,4 +92,4 @@ REDIS_CACHE_URL_DEV=redis://medinfo-redis-cache:6379
 REDIS_QUEUE_URL_DEV=redis://medinfo-redis-queue:6379
 ```
 
-For troubleshooting environment variable issues, see [troubleshooting.md](./troubleshooting.md).
+For troubleshooting environment variable issues, see [troubleshooting.md](troubleshooting.md).

@@ -2,10 +2,10 @@ import type { db } from "@medinfo/db";
 import { users, type SelectUserType } from "@medinfo/db/schema/auth";
 import { getFrontendURL } from "@medinfo/shared/common";
 import { callApi } from "@zayne-labs/callapi";
-import * as arctic from "arctic";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { ENVIRONMENT } from "@/config/env";
+import { createGoogleOAuth2Client } from "@/lib/oauth2";
 import { AppError, getValidatedValue } from "@/lib/utils";
 
 const BASE_BACKEND_HOST =
@@ -13,15 +13,13 @@ const BASE_BACKEND_HOST =
 		ENVIRONMENT.BASE_BACKEND_HOST_DEV
 	:	ENVIRONMENT.BASE_BACKEND_HOST;
 
-export const google = new arctic.Google(
-	ENVIRONMENT.GOOGLE_CLIENT_ID,
-	ENVIRONMENT.GOOGLE_CLIENT_SECRET,
-	`${BASE_BACKEND_HOST}/api/v1/auth/google/callback`
-);
+const google = createGoogleOAuth2Client({
+	clientId: ENVIRONMENT.GOOGLE_CLIENT_ID,
+	clientSecret: ENVIRONMENT.GOOGLE_CLIENT_SECRET,
+	redirectUri: `${BASE_BACKEND_HOST}/api/v1/auth/google/callback`,
+});
 
-export const createGoogleAuthURL = () => {
-	const state = arctic.generateState();
-	const codeVerifier = arctic.generateCodeVerifier();
+export const createGoogleAuthURL = async () => {
 	const scopes = [
 		"openid",
 		"profile",
@@ -30,11 +28,12 @@ export const createGoogleAuthURL = () => {
 		"https://www.googleapis.com/auth/user.birthday.read",
 	];
 
-	const authUrlObject = google.createAuthorizationURL(state, codeVerifier, scopes);
+	const { codeVerifier, state, url } = await google.createAuthorizationRequest({ scopes });
 
 	const cookiesExpireAt = new Date(Date.now() + 60 * 10 * 1000);
 
-	return { authURL: authUrlObject.toString(), codeVerifier, cookiesExpireAt, state };
+	// == Google is a required-PKCE provider, so a verifier is always generated
+	return { authURL: url.toString(), codeVerifier: codeVerifier as string, cookiesExpireAt, state };
 };
 
 const OAuthClaimsSchema = z.object({
@@ -73,18 +72,17 @@ const googleDateToJSDate = (
 };
 
 export const getUserDetailsFromGoogleAuthClaims = async (code: string, codeVerifier: string) => {
-	const tokens = await google.validateAuthorizationCode(code, codeVerifier).catch((error) => {
-		throw new AppError({
-			cause: error,
-			code: 400,
-			message: "Failed to validate Google authorization. Please restart the process",
+	const tokens = await google
+		.exchangeAuthorizationCode({ code, codeVerifier })
+		.catch((error: unknown) => {
+			throw new AppError({
+				cause: error,
+				code: 400,
+				message: "Failed to validate Google authorization. Please restart the process",
+			});
 		});
-	});
 
-	const claims = getValidatedValue(
-		arctic.decodeIdToken(tokens.idToken()) as z.infer<typeof OAuthClaimsSchema>,
-		OAuthClaimsSchema
-	);
+	const claims = tokens.decodeUnverifiedIdToken(OAuthClaimsSchema);
 
 	const result = await callApi("https://people.googleapis.com/v1/people/me", {
 		auth: tokens.accessToken(),

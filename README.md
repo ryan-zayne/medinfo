@@ -4,11 +4,11 @@ MedInfo Nigeria is a healthcare platform designed to connect patients with certi
 
 ## Documentation
 
-- [Docker Setup](./docs/docker-development.md)
-- [Environment Configuration](./docs/environment-variables.md)
-- [External API Setup](./docs/external-services.md)
-- [Troubleshooting](./docs/troubleshooting.md)
-- [Architecture Guidelines](./docs/architecture.md)
+- [Docker Setup](docs/docker-development.md)
+- [Environment Configuration](docs/environment-variables.md)
+- [External API Setup](docs/external-services.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [Architecture Guidelines](docs/architecture.md)
 
 ## Tech Stack
 
@@ -147,7 +147,7 @@ Check backend logs for missing environment variables:
 docker compose logs backend | grep "Missing required environment variable"
 ```
 
-For more detailed guides, see the [troubleshooting documentation](./docs/troubleshooting.md).
+For more detailed guides, see the [troubleshooting documentation](docs/troubleshooting.md).
 
 ## Project Structure
 

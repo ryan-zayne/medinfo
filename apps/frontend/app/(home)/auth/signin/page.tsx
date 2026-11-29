@@ -48,8 +48,7 @@ function SignInPage(props: PageProps<"/auth/signin">) {
 
 			onResponseError: (ctx) => {
 				const isEmailUnverifiedError =
-					ctx.response.status === 401
-					&& ctx.error.errorData.message.includes("email is yet to be verified");
+					ctx.response.status === 401 && ctx.error.errorData.appCode === "EMAIL_UNVERIFIED";
 
 				if (isEmailUnverifiedError) {
 					router.push(`/auth/verify-email?email=${data.email}`);
@@ -97,9 +96,9 @@ function SignInPage(props: PageProps<"/auth/signin">) {
 									className="h-12 gap-4 rounded-[8px] border-[1.4px] border-medinfo-primary-main
 										px-4 py-3 md:h-[64px] md:py-5"
 								>
-									<Form.InputLeftItem className="size-5 md:size-6">
+									<Form.InputGroupAddon className="size-5 md:size-6">
 										<IconBox icon="mynaui:envelope" className="size-full" />
-									</Form.InputLeftItem>
+									</Form.InputGroupAddon>
 
 									<Form.Input
 										type="email"
@@ -122,9 +121,9 @@ function SignInPage(props: PageProps<"/auth/signin">) {
 									className="h-12 gap-4 rounded-[8px] border-[1.4px] border-medinfo-primary-main
 										px-4 py-3 md:h-[64px] md:py-5"
 								>
-									<Form.InputLeftItem className="size-5 md:size-6">
+									<Form.InputGroupAddon className="size-5 md:size-6">
 										<IconBox icon="mynaui:lock-password" className="size-full" />
-									</Form.InputLeftItem>
+									</Form.InputGroupAddon>
 
 									<Form.Input
 										type="password"

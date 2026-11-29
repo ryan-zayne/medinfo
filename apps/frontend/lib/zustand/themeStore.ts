@@ -93,9 +93,12 @@ const themeStoreObjectFn: StateCreator<ThemeStore> = (set, get) => ({
 		},
 
 		setTheme: (newTheme) => {
-			newTheme === "system" ?
-				set({ theme: getSystemTheme(), userThemeIntent: "system" })
-			:	set({ theme: newTheme, userThemeIntent: newTheme });
+			if (newTheme === "system") {
+				set({ theme: getSystemTheme(), userThemeIntent: "system" });
+				return;
+			}
+
+			set({ theme: newTheme, userThemeIntent: newTheme });
 		},
 
 		toggleLightAndDark: () => {

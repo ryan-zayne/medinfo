@@ -5,7 +5,11 @@ export default defineConfig({
 	deps: {
 		alwaysBundle: ["@medinfo/**"],
 	},
-	dts: true,
+	dts: {
+		tsc: {
+			eager: true,
+		},
+	},
 	entry: "./src/server.ts",
 	fixedExtension: false,
 	format: ["esm"],

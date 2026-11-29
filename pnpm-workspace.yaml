@@ -1,3 +1,15 @@
+minimumReleaseAgeExcludePrune: true
+minimumReleaseAgeExclude:
+   - "@zayne-labs/*"
+
+strictDepBuilds: false
+
 packages:
    - apps/*
    - packages/*
+
+allowBuilds:
+   esbuild: set this to true or false
+   msgpackr-extract: set this to true or false
+   onnxruntime-node: set this to true or false
+   protobufjs: set this to true or false

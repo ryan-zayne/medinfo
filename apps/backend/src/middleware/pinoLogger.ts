@@ -1,26 +1,38 @@
 import { pinoLogger as pinoLoggerPrimitive } from "hono-pino";
-import { pino } from "pino";
-import pretty from "pino-pretty";
-import { ENVIRONMENT } from "@/config/env";
+import { structuredLogger } from "@/lib/logger";
+import type { HonoAppBindings } from "@/lib/types/common";
+import { getClientIp } from "@/lib/utils";
 
-export const pinoLogger = pino(
-	{
-		level: ENVIRONMENT.LOG_LEVEL,
-		timestamp: pino.stdTimeFunctions.unixTime,
-	},
-	pretty({
-		colorize: true,
-		// eslint-disable-next-line ts-eslint/no-explicit-any
-		messageFormat: (log: any) => {
-			// eslint-disable-next-line ts-eslint/restrict-template-expressions, ts-eslint/no-unsafe-member-access
-			return `'${log.req.method}' request to url:'${log.req.url}' completed in ${log.responseTime}ms with message:'${log.msg}'`;
-		},
-		singleLine: true,
-	})
-);
+export const pinoLogger = structuredLogger;
 
 export const pinoLoggerMiddleware = () => {
 	return pinoLoggerPrimitive({
+		http: {
+			onReqBindings: (ctx) => {
+				const { requestId } = ctx.var as Partial<HonoAppBindings["Variables"]>;
+
+				return {
+					client: {
+						ip: getClientIp(ctx),
+						origin: ctx.req.header("origin"),
+						referer: ctx.req.header("referer"),
+						userAgent: ctx.req.header("user-agent"),
+					},
+					req: {
+						headers: ctx.req.header(),
+						method: ctx.req.method,
+						query: ctx.req.query(),
+						url: ctx.req.path,
+					},
+					requestId,
+				};
+			},
+			onResBindings: (ctx) => ({
+				res: {
+					status: ctx.res.status,
+				},
+			}),
+		},
 		pino: pinoLogger,
 	});
 };

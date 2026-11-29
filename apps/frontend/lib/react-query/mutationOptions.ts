@@ -3,6 +3,27 @@ import type { z } from "zod";
 import type { backendApiSchemaRoutes, SignUpSchema } from "@/lib/api/callBackendApi/apiSchema";
 import { callBackendApiForQuery } from "../api/callBackendApi";
 
+export const signoutMutation = () => {
+	return mutationOptions({
+		mutationFn: () => {
+			return callBackendApiForQuery("@get/auth/signout");
+		},
+		mutationKey: ["auth", "signout"],
+	});
+};
+
+export const resendVerificationEmailMutation = () => {
+	return mutationOptions({
+		mutationFn: (bodyData: { email: string }) => {
+			return callBackendApiForQuery("@post/auth/resend-verification-email", {
+				body: bodyData,
+				meta: { toast: { success: true } },
+			});
+		},
+		mutationKey: ["auth", "resend-verification-email"],
+	});
+};
+
 export const googleOAuthMutation = () => {
 	return mutationOptions({
 		mutationFn: (queryData: Pick<z.infer<typeof SignUpSchema>, "role">) => {
@@ -13,15 +34,6 @@ export const googleOAuthMutation = () => {
 		},
 
 		mutationKey: ["oauth", "google"],
-	});
-};
-
-export const signoutMutation = () => {
-	return mutationOptions({
-		mutationFn: () => {
-			return callBackendApiForQuery("@get/auth/signout");
-		},
-		mutationKey: ["auth", "signout"],
 	});
 };
 
@@ -79,17 +91,5 @@ export const updateAppointmentStatusMutation = () => {
 			});
 		},
 		mutationKey: ["appointments", "status"],
-	});
-};
-
-export const resendVerificationEmailMutation = () => {
-	return mutationOptions({
-		mutationFn: (bodyData: { email: string }) => {
-			return callBackendApiForQuery("@post/auth/resend-verification-email", {
-				body: bodyData,
-				meta: { toast: { success: true } },
-			});
-		},
-		mutationKey: ["auth", "resend-verification-email"],
 	});
 };

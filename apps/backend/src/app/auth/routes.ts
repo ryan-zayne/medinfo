@@ -1,5 +1,6 @@
 import { db } from "@medinfo/db";
 import { emailVerificationCodes, passwordResetTokens, users } from "@medinfo/db/schema/auth";
+import { AUTH_ERRORS } from "@medinfo/shared/constants";
 import { backendApiSchemaRoutes, SignUpSchema } from "@medinfo/shared/validation/backendApiSchema";
 import { pickKeys } from "@zayne-labs/toolkit-core";
 import { differenceInHours, isPast } from "date-fns";
@@ -7,20 +8,16 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { rateLimiter } from "hono-rate-limiter";
 import { z } from "zod";
-import { authRateLimiterOptions } from "@/config/rateLimiterOptions";
+import { authRateLimiterOptions, userRateLimiterOptions } from "@/config/rateLimiterOptions";
+import { emitAppEvent } from "@/lib/events";
 import { AppError, AppJsonResponse, getValidatedValue } from "@/lib/utils";
+import { deleteCookie, getCookie, setCookie } from "@/lib/utils/cookie";
 import { authMiddleware, validateWithZodMiddleware } from "@/middleware";
-import { AUTH_ERROR_MESSAGES } from "@/middleware/authMiddleware/constants";
 import { removeFromCache, setCache } from "@/services/cache";
 import { uploadStreamToCloudinary } from "@/services/cloudinary";
 import { getNecessaryUserDetails } from "./services/common";
-import { deleteCookie, getCookie, setCookie } from "./services/cookie";
-import {
-	sendPasswordResetEmail,
-	sendResetPasswordCompleteEmail,
-	sendVerificationEmail,
-	TokenSchema,
-} from "./services/emails";
+import { sendPasswordResetEmail, sendVerificationEmail, TokenSchema } from "./services/emails";
+import { getAuthEventPayload } from "./services/events";
 import { hashToken, hashValue, verifyHashedValue } from "./services/hash";
 import {
 	createGoogleAuthURL,
@@ -38,7 +35,7 @@ import {
 const authRoutes = new Hono()
 	.basePath("/auth")
 
-	.post("/signup", rateLimiter(authRateLimiterOptions), async (ctx) => {
+	.post("/signup", rateLimiter(authRateLimiterOptions.signup), async (ctx) => {
 		const formDataBody = await ctx.req.parseBody();
 
 		const {
@@ -69,8 +66,9 @@ const authRoutes = new Hono()
 
 		if (existingUser) {
 			throw new AppError({
+				appCode: AUTH_ERRORS.USER_ALREADY_EXISTS.appCode,
 				code: 400,
-				message: "User already exists",
+				message: AUTH_ERRORS.USER_ALREADY_EXISTS.message,
 			});
 		}
 
@@ -139,8 +137,9 @@ const authRoutes = new Hono()
 
 	.post(
 		"/signin",
-		rateLimiter(authRateLimiterOptions),
+		rateLimiter(authRateLimiterOptions["signin-ip"]),
 		validateWithZodMiddleware("json", backendApiSchemaRoutes["@post/auth/signin"].body),
+		rateLimiter(authRateLimiterOptions.signin),
 		async (ctx) => {
 			const { email, password } = ctx.req.valid("json");
 
@@ -185,8 +184,9 @@ const authRoutes = new Hono()
 
 			if (currentUser.suspendedAt) {
 				throw new AppError({
+					appCode: AUTH_ERRORS.ACCOUNT_SUSPENDED.appCode,
 					code: 401,
-					message: AUTH_ERROR_MESSAGES.ACCOUNT_SUSPENDED,
+					message: AUTH_ERRORS.ACCOUNT_SUSPENDED.message,
 				});
 			}
 
@@ -194,8 +194,9 @@ const authRoutes = new Hono()
 				await sendVerificationEmail(currentUser, db);
 
 				throw new AppError({
+					appCode: AUTH_ERRORS.EMAIL_UNVERIFIED.appCode,
 					code: 401,
-					message: AUTH_ERROR_MESSAGES.EMAIL_UNVERIFIED,
+					message: AUTH_ERRORS.EMAIL_UNVERIFIED.message,
 				});
 			}
 
@@ -241,6 +242,11 @@ const authRoutes = new Hono()
 
 			await setCache(`user:${updatedUser.id}`, updatedUser);
 
+			emitAppEvent(
+				"auth.userSignedIn",
+				getAuthEventPayload({ requestId: ctx.get("requestId"), user: updatedUser })
+			);
+
 			const newZayneAccessTokenResult = generateAccessToken(currentUser);
 
 			setCookie(ctx, {
@@ -268,9 +274,9 @@ const authRoutes = new Hono()
 
 	.get(
 		"/google",
-		rateLimiter(authRateLimiterOptions),
+		rateLimiter(authRateLimiterOptions.google),
 		validateWithZodMiddleware("query", backendApiSchemaRoutes["@get/auth/google"].query),
-		(ctx) => {
+		async (ctx) => {
 			const { role } = ctx.req.valid("query");
 
 			if (role !== "patient") {
@@ -280,7 +286,7 @@ const authRoutes = new Hono()
 				});
 			}
 
-			const { authURL, codeVerifier, cookiesExpireAt, state } = createGoogleAuthURL();
+			const { authURL, codeVerifier, cookiesExpireAt, state } = await createGoogleAuthURL();
 
 			setCookie(ctx, {
 				expires: cookiesExpireAt,
@@ -304,7 +310,7 @@ const authRoutes = new Hono()
 
 	.get(
 		"/google/callback",
-		rateLimiter(authRateLimiterOptions),
+		rateLimiter(authRateLimiterOptions["google-callback"]),
 		validateWithZodMiddleware("query", backendApiSchemaRoutes["@get/auth/google/callback"].query),
 		async (ctx) => {
 			const { code, state } = ctx.req.valid("query");
@@ -350,11 +356,12 @@ const authRoutes = new Hono()
 
 				const [updatedUser] = await tx
 					.update(users)
-					.set(
-						variant === "new-user" ?
-							{ refreshTokenArray: [newZayneRefreshTokenResultWithHash] }
-						:	{ refreshTokenArray: [...updatedTokenArray, newZayneRefreshTokenResultWithHash] }
-					)
+					.set({
+						refreshTokenArray: [
+							...(variant === "new-user" ? [] : updatedTokenArray),
+							newZayneRefreshTokenResultWithHash,
+						],
+					})
 					.where(eq(users.id, user.id))
 					.returning();
 
@@ -385,13 +392,18 @@ const authRoutes = new Hono()
 
 			await setCache(`user:${result.updatedUser.id}`, result.updatedUser);
 
+			emitAppEvent(
+				"auth.userSignedIn",
+				getAuthEventPayload({ requestId: ctx.get("requestId"), user: result.updatedUser })
+			);
+
 			return ctx.redirect(result.redirectURL);
 		}
 	)
 
 	.post(
 		"/verify-email",
-		rateLimiter(authRateLimiterOptions),
+		rateLimiter(authRateLimiterOptions["verify-email"]),
 		validateWithZodMiddleware("json", backendApiSchemaRoutes["@post/auth/verify-email"].body),
 		async (ctx) => {
 			const { code, email } = ctx.req.valid("json");
@@ -464,7 +476,7 @@ const authRoutes = new Hono()
 
 	.post(
 		"/resend-verification-email",
-		rateLimiter(authRateLimiterOptions),
+		rateLimiter(authRateLimiterOptions["resend-verification-email"]),
 		validateWithZodMiddleware(
 			"json",
 			backendApiSchemaRoutes["@post/auth/resend-verification-email"].body
@@ -479,6 +491,7 @@ const authRoutes = new Hono()
 				.limit(1);
 
 			// NOTE - Always respond generically to avoid user enumeration
+			// TODO - Send logs when this happens, either via events or direct logging
 			if (existingUser && !existingUser.emailVerifiedAt) {
 				await sendVerificationEmail(existingUser, db);
 			}
@@ -493,7 +506,7 @@ const authRoutes = new Hono()
 
 	.post(
 		"/forgot-password",
-		rateLimiter(authRateLimiterOptions),
+		rateLimiter(authRateLimiterOptions["forgot-password"]),
 		validateWithZodMiddleware("json", backendApiSchemaRoutes["@post/auth/forgot-password"].body),
 		async (ctx) => {
 			const { email } = ctx.req.valid("json");
@@ -550,7 +563,7 @@ const authRoutes = new Hono()
 
 	.post(
 		"/reset-password",
-		rateLimiter(authRateLimiterOptions),
+		rateLimiter(authRateLimiterOptions["reset-password"]),
 		validateWithZodMiddleware("json", backendApiSchemaRoutes["@post/auth/reset-password"].body),
 		async (ctx) => {
 			const { newPassword, token } = ctx.req.valid("json");
@@ -616,7 +629,12 @@ const authRoutes = new Hono()
 						suspendedAt: null,
 					})
 					.where(eq(users.id, result.user.id))
-					.returning({ email: users.email, firstName: users.firstName, id: users.id });
+					.returning({
+						email: users.email,
+						firstName: users.firstName,
+						fullName: users.fullName,
+						id: users.id,
+					});
 
 				await tx.delete(passwordResetTokens).where(eq(passwordResetTokens.id, result.token.id));
 
@@ -630,10 +648,12 @@ const authRoutes = new Hono()
 				});
 			}
 
-			await Promise.all([
-				removeFromCache(`user:${updatedUser.id}`),
-				sendResetPasswordCompleteEmail({ email: updatedUser.email, firstName: updatedUser.firstName }),
-			]);
+			await removeFromCache(`user:${updatedUser.id}`);
+
+			emitAppEvent(
+				"auth.passwordResetCompleted",
+				getAuthEventPayload({ requestId: ctx.get("requestId"), user: updatedUser })
+			);
 
 			return AppJsonResponse(ctx, {
 				data: null,
@@ -644,6 +664,7 @@ const authRoutes = new Hono()
 	)
 
 	.use(authMiddleware)
+	.use(rateLimiter(userRateLimiterOptions))
 
 	.post("/signout", async (ctx) => {
 		const currentUser = ctx.get("currentUser");
@@ -665,6 +686,11 @@ const authRoutes = new Hono()
 
 		deleteCookie(ctx, "zayneMedinfoRefreshToken");
 
+		emitAppEvent(
+			"auth.userSignedOut",
+			getAuthEventPayload({ requestId: ctx.get("requestId"), user: currentUser })
+		);
+
 		return AppJsonResponse(ctx, {
 			data: null,
 			message: "Signed out successfully",
@@ -682,6 +708,11 @@ const authRoutes = new Hono()
 
 		deleteCookie(ctx, "zayneMedinfoAccessToken");
 		deleteCookie(ctx, "zayneMedinfoRefreshToken");
+
+		emitAppEvent(
+			"auth.userSignedOut",
+			getAuthEventPayload({ requestId: ctx.get("requestId"), user: currentUser })
+		);
 
 		return AppJsonResponse(ctx, {
 			data: null,
@@ -702,7 +733,7 @@ const authRoutes = new Hono()
 
 	.patch(
 		"/change-password",
-		rateLimiter(authRateLimiterOptions),
+		rateLimiter(authRateLimiterOptions["change-password"]),
 		validateWithZodMiddleware("json", backendApiSchemaRoutes["@patch/auth/change-password"].body),
 		async (ctx) => {
 			const { currentPassword, newPassword } = ctx.req.valid("json");
@@ -753,6 +784,11 @@ const authRoutes = new Hono()
 
 			await setCache(`user:${updatedUser.id}`, updatedUser);
 
+			emitAppEvent(
+				"auth.passwordChanged",
+				getAuthEventPayload({ requestId: ctx.get("requestId"), user: updatedUser })
+			);
+
 			return AppJsonResponse(ctx, {
 				data: null,
 				message: "Password changed successfully",
@@ -763,7 +799,7 @@ const authRoutes = new Hono()
 
 	.patch(
 		"/update-profile",
-		rateLimiter(authRateLimiterOptions),
+		rateLimiter(authRateLimiterOptions["update-profile"]),
 		validateWithZodMiddleware("json", backendApiSchemaRoutes["@patch/auth/update-profile"].body),
 		async (ctx) => {
 			const { bio, city, country, firstName, gender, lastName } = ctx.req.valid("json");

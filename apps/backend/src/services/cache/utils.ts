@@ -1,9 +1,15 @@
 import { isObject, type Awaitable, type UnmaskType } from "@zayne-labs/toolkit-type-helpers";
-import { consola } from "consola";
 import { differenceInSeconds } from "date-fns";
+import * as superjson from "superjson";
+import { appLogger } from "@/lib/logger";
 import { initializeRedisCacheClient, redisCacheClient } from "./cacheClient";
 
 type CacheKeyType = UnmaskType<`doctor-vectors:${string}` | `health-tip:${string}` | `user:${string}`>;
+
+// == Bump when the serialization format changes so stale entries are treated as misses
+const CACHE_KEY_VERSION = "v2";
+
+const getVersionedKey = (key: CacheKeyType) => `${CACHE_KEY_VERSION}:${key}`;
 
 export const setCache = async (
 	key: CacheKeyType,
@@ -21,7 +27,8 @@ export const setCache = async (
 		throw new Error("Invalid value provided");
 	}
 
-	const resolvedValue = isObject(value) && !(value instanceof Buffer) ? JSON.stringify(value) : value;
+	const resolvedValue =
+		isObject(value) && !(value instanceof Buffer) ? superjson.stringify(value) : value;
 
 	const ttl = expiry instanceof Date ? differenceInSeconds(expiry, new Date()) : expiry;
 
@@ -29,11 +36,11 @@ export const setCache = async (
 		await initializeRedisCacheClient();
 	}
 
-	await redisCacheClient.set(key, resolvedValue, {
+	await redisCacheClient.set(getVersionedKey(key), resolvedValue, {
 		...(ttl && { expiration: { type: "EX", value: ttl } }),
 	});
 
-	consola.info(`[CACHE SET] for key ${key}`);
+	appLogger.structured.debug({ cacheKey: key }, "[CACHE SET]");
 };
 
 export const getFromCache = async <TCacheResult>(
@@ -53,17 +60,17 @@ export const getFromCache = async <TCacheResult>(
 	}
 
 	try {
-		const rawCachedData = await redisCacheClient.get(key);
+		const rawCachedData = await redisCacheClient.get(getVersionedKey(key));
 
 		if (rawCachedData) {
-			const parsedCachedData = JSON.parse(rawCachedData);
+			const parsedCachedData = superjson.parse<TCacheResult>(rawCachedData);
 
-			consola.info(`[CACHE HIT] for key ${key}`);
+			appLogger.structured.debug({ cacheKey: key }, "[CACHE HIT]");
 
-			return parsedCachedData as TCacheResult;
+			return parsedCachedData;
 		}
 
-		consola.info(`[CACHE MISS] for key ${key}`);
+		appLogger.structured.debug({ cacheKey: key }, "[CACHE MISS]");
 
 		const freshData = await onCacheMiss?.(key);
 
@@ -75,10 +82,15 @@ export const getFromCache = async <TCacheResult>(
 
 		return freshData;
 	} catch (error) {
-		consola.error(
-			`[CACHE ERROR] for key ${key}. Client Status: isOpen=${redisCacheClient.isOpen}, isReady=${redisCacheClient.isReady}`,
-			error
+		appLogger.structured.error(
+			{
+				cacheKey: key,
+				err: error,
+				redisStatus: { isOpen: redisCacheClient.isOpen, isReady: redisCacheClient.isReady },
+			},
+			"[CACHE ERROR]"
 		);
+
 		throw error;
 	}
 };
@@ -88,12 +100,12 @@ export const removeFromCache = async (key: CacheKeyType) => {
 		await initializeRedisCacheClient();
 	}
 
-	const isDeleted = Boolean(await redisCacheClient.del(key));
+	const isDeleted = Boolean(await redisCacheClient.del(getVersionedKey(key)));
 
 	if (!isDeleted) {
-		consola.info(`[CACHE FAILED TO REMOVE] for key ${key}`);
+		appLogger.structured.debug({ cacheKey: key }, "[CACHE FAILED TO REMOVE]");
 		return;
 	}
 
-	consola.info(`[CACHE REMOVED] for key ${key}`);
+	appLogger.structured.debug({ cacheKey: key }, "[CACHE REMOVED]");
 };

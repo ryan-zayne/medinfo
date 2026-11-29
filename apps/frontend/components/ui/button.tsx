@@ -1,11 +1,11 @@
 "use client";
 
-import type { InferProps, PolymorphicProps } from "@zayne-labs/toolkit-react/utils";
+import type { InferProps, PolymorphicPropsStrict } from "@zayne-labs/toolkit-react/utils";
 import type { Prettify } from "@zayne-labs/toolkit-type-helpers";
 import { tv, type VariantProps } from "tailwind-variants";
 import { Slot } from "@/components/common/slot";
 import { cnJoin } from "@/lib/utils/cn";
-import { WhiteSpinnerIcon } from "../icons";
+import { SpinnerIcon } from "../icons/SpinnerIcon";
 
 export type ButtonProps = InferProps<"button">
 	& Prettify<
@@ -17,13 +17,12 @@ export type ButtonProps = InferProps<"button">
 		}
 	>;
 
-// eslint-disable-next-line react-refresh/only-export-components
-export const buttonVariants = tv({
+const buttonVariants = tv({
 	base: "flex items-center justify-center gap-2 rounded-[8px]",
 
 	compoundVariants: [
 		{
-			className: "grid justify-items-center",
+			className: "relative",
 			isLoading: true,
 			loadingStyle: "replace-content",
 		},
@@ -88,9 +87,13 @@ export const buttonVariants = tv({
 			large: "h-12 w-full px-6 text-base md:text-[18px] md:font-medium",
 
 			medium: "h-12 px-6 text-base md:h-[64px] md:px-8 md:text-[18px] md:font-medium",
+
+			none: "",
 		},
 
 		theme: {
+			none: "",
+
 			primary: "bg-medinfo-primary-main text-white",
 
 			"primary-outline": "border-2 border-medinfo-primary-main bg-white text-medinfo-primary-main",
@@ -106,7 +109,9 @@ export const buttonVariants = tv({
 	},
 });
 
-function Button<TElement extends React.ElementType>(props: PolymorphicProps<TElement, ButtonProps>) {
+function Button<TElement extends React.ElementType = "button">(
+	props: PolymorphicPropsStrict<TElement, ButtonProps>
+) {
 	const {
 		as: Element = "button",
 		asChild,
@@ -144,12 +149,22 @@ function Button<TElement extends React.ElementType>(props: PolymorphicProps<TEle
 		<>
 			<Slot.Slottable>
 				{loadingStyle === "replace-content" ?
-					<div className="invisible [grid-area:1/1]">{children}</div>
+					<div className="invisible contents">{children}</div>
 				:	children}
 			</Slot.Slottable>
 
-			<span className={cnJoin(loadingStyle === "replace-content" && "[grid-area:1/1]")}>
-				<WhiteSpinnerIcon />
+			<span
+				className={cnJoin(
+					loadingStyle === "replace-content" && "absolute inset-0 inline-grid place-content-center",
+					loadingStyle === "side-by-side" && "size-5"
+				)}
+			>
+				<SpinnerIcon
+					className={cnJoin(
+						loadingStyle === "replace-content" && "size-6",
+						loadingStyle === "side-by-side" && "size-full"
+					)}
+				/>
 			</span>
 		</>
 	);

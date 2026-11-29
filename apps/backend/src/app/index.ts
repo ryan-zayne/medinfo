@@ -1,13 +1,10 @@
-import { consola } from "consola";
-import { ENVIRONMENT } from "@/config/env";
 import { createHonoApp } from "@/lib/hono";
-import { createBullBoardSetup } from "@/services/queues/utils/bullBoard";
 import { appointmentsRoutes } from "./appointments/routes";
 import { authRoutes } from "./auth/routes";
 import { diseasesRoutes } from "./diseases/routes";
 import { healthTipsRoutes } from "./health-tips/routes";
 
-const app = createHonoApp();
+const app = await createHonoApp();
 
 /**
  *  == Health Check Route
@@ -30,13 +27,4 @@ app.basePath("/api/v1")
 	.route("", authRoutes)
 	.route("", appointmentsRoutes);
 
-if (ENVIRONMENT.NODE_ENV === "development") {
-	try {
-		const bullBoardSetup = await createBullBoardSetup();
-
-		app.route(bullBoardSetup.baseQueuesPath, bullBoardSetup.queuesServerAdapter.registerPlugin());
-	} catch (error) {
-		consola.error(new Error(`Failed to load bullboard`, { cause: error }));
-	}
-}
 export { app };
