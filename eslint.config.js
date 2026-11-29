@@ -18,7 +18,6 @@ export default zayne(
 			security: true,
 		},
 		react: {
-			refresh: false,
 			nextjs: {
 				overrides: {
 					"nextjs/no-html-link-for-pages": ["error", "apps/frontend"],
@@ -52,12 +51,6 @@ export default zayne(
 						"Only an empty return, break, or continue guard may use an unbraced if statement. Wrap every other if body in braces.",
 				},
 			],
-		},
-	},
-	{
-		files: ["apps/backend/testing.ts"],
-		rules: {
-			"unicorn/no-empty-file": "off",
 		},
 	},
 	{

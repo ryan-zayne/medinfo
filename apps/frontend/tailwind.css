@@ -8,7 +8,7 @@
 /* ------------------*/
 /* App Theme         */
 /*-------------------*/
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme=dark], [data-theme=dark] *));
 
 @theme {
 	--color-medinfo-primary-main: hsl(150, 20%, 25%);
@@ -197,12 +197,28 @@
 /* Custom Properties */
 /*-------------------*/
 @layer base {
-	.dark {
+	:is(.dark, [data-theme="dark"]) {
 		--color-shadcn-chart-1: oklch(0.488 0.243 264.376);
 		--color-shadcn-chart-2: oklch(0.696 0.17 162.48);
 		--color-shadcn-chart-3: oklch(0.769 0.188 70.08);
 		--color-shadcn-chart-4: oklch(0.627 0.265 303.9);
 		--color-shadcn-chart-5: oklch(0.645 0.246 16.439);
+	}
+
+	/* TanStack Charts theme tokens, set on our own chart root and inherited by the library host */
+	[data-slot="chart-wrapper"] {
+		color: var(--color-shadcn-muted-foreground);
+
+		--ts-chart-1: var(--color-shadcn-chart-1);
+		--ts-chart-2: var(--color-shadcn-chart-2);
+		--ts-chart-3: var(--color-shadcn-chart-3);
+		--ts-chart-4: var(--color-shadcn-chart-4);
+		--ts-chart-5: var(--color-shadcn-chart-5);
+
+		--ts-chart-tooltip-background: var(--color-shadcn-popover);
+		--ts-chart-tooltip-color: var(--color-shadcn-popover-foreground);
+		--ts-chart-tooltip-border: 1px solid var(--color-shadcn-border);
+		--ts-chart-tooltip-border-radius: 8px;
 	}
 }
 

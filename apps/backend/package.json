@@ -42,7 +42,7 @@
 		"@zayne-labs/callapi": "1.16.5",
 		"@zayne-labs/toolkit-core": "0.13.4",
 		"@zayne-labs/toolkit-type-helpers": "0.13.4",
-		"@zayne-labs/tsconfig": "^0.15.0",
+		"@zayne-labs/tsconfig": "^0.16.0",
 		"bullmq": "^6.7.8",
 		"cloudinary": "^2.11.0",
 		"consola": "3.4.2",
